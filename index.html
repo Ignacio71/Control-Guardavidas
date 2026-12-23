@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control de Guardias</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%23ef4444'/><circle cx='50' cy='50' r='34' fill='none' stroke='%23ffffff' stroke-width='16'/><path d='M50 12 L50 26 M50 74 L50 88 M12 50 L26 50 M74 50 L88 50' stroke='%23ef4444' stroke-width='14'/><circle cx='50' cy='50' r='20' fill='%230f172a'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body, input, button, select, textarea {
+      font-family: 'Inter', sans-serif !important;
+    }
+
+    .fa, .fa-solid, .fa-regular, .fa-brands, .fas, .far, .fal, .fab {
+      font-family: 'Font Awesome 6 Free' !important;
+    }
+    .fa-regular, .far { font-weight: 400 !important; }
+    .fa-solid, .fas, .fa { font-weight: 900 !important; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #f8fafc;
+      color: #0f172a;
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ===== LOGIN ===== */
+    #view-login {
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      margin: 6% auto 40px auto;
+      background: #ffffff;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.01);
+      border: 1px solid #e2e8f0;
+    }
+
+    .login-logo {
+      width: 70px;
+      height: 70px;
+      background: #f0f9ff;
+      color: #0284c7;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 15px auto;
+      font-size: 30px;
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+      font-size: 13px;
+    }
+
+    .pwd-wrapper { position: relative; margin-bottom: 20px; }
+    .pwd-wrapper input { padding-right: 42px !important; }
+    #toggle_pwd {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #64748b;
+      z-index: 10;
+      background: none;
+      border: none;
+      padding: 4px;
+      font-size: 15px;
+    }
+
+    /* ===== LAYOUT DASHBOARD ===== */
+    .main-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background-color: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .header-logo {
+      width: 240px;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 18px;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 16px;
+      border-right: 1px solid #1e293b;
+      flex-shrink: 0;
+    }
+
+    .header-logo i { margin-right: 8px; color: #38bdf8; }
+
+    .sidebar-toggle {
+      display: none;
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 18px;
+      padding: 0 16px;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .main-sidebar {
+      position: fixed;
+      top: 54px;
+      left: 0;
+      bottom: 0;
+      width: 240px;
+      background-color: #0f172a;
+      border-right: 1px solid #1e293b;
+      padding: 12px 0;
+      overflow-y: auto;
+      z-index: 999;
+      transition: transform 0.2s ease;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 54px 0 0 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 998;
+    }
+
+    .sidebar-menu { list-style: none; margin: 0; padding: 0; }
+    .sidebar-menu li a {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #94a3b8;
+      text-decoration: none;
+      border-radius: 8px;
+      margin: 4px 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      border-left: 3px solid transparent;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .sidebar-menu li a:hover,
+    .sidebar-menu li.active a {
+      color: #ffffff;
+      background-color: #1e293b;
+      border-left-color: #38bdf8;
+    }
+
+    .sidebar-divider {
+      border: none;
+      border-top: 1px solid #1e293b;
+      margin: 15px 12px;
+    }
+
+    .content-wrapper {
+      margin-left: 240px;
+      margin-top: 54px;
+      padding: 20px;
+      min-height: calc(100vh - 54px);
+      background-color: #f8fafc;
+    }
+
+    /* ===== TARJETAS (BOXES) ===== */
+    .box {
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+      margin-bottom: 24px;
+      overflow: visible;
+    }
+    .box-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 16px 20px;
+      border-radius: 16px 16px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .box-title {
+      font-weight: 700;
+      color: #0f172a;
+      font-size: 16px;
+      margin: 0;
+    }
+    .box-body { padding: 20px; overflow: visible; }
+    .box.collapsed .box-body { display: none; }
+    .box.collapsed .box-header { border-bottom: none; border-radius: 16px; }
+
+    .box.box-primary { border-top: 4px solid #0f172a; }
+    .box.box-warning { border-top: 4px solid #f59e0b; }
+    .box.box-info    { border-top: 4px solid #0284c7; }
+    .box.box-success { border-top: 4px solid #10b981; }
+    .box.box-danger  { border-top: 4px solid #ef4444; }
+
+    .box-collapse-btn {
+      background: none;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    .box-collapse-btn:hover { background: #f1f5f9; color: #0f172a; }
+
+    /* ===== GRID ===== */
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0 -8px;
+      align-items: flex-end;
+    }
+    .row-center { align-items: center; }
+    .col { padding: 0 8px; margin-bottom: 12px; width: 100%; }
+    .col-2  { flex: 0 0 16.6667%; max-width: 16.6667%; }
+    .col-3  { flex: 0 0 25%;      max-width: 25%; }
+    .col-4  { flex: 0 0 33.3333%; max-width: 33.3333%; }
+    .col-5  { flex: 0 0 41.6667%; max-width: 41.6667%; }
+    .col-10 { flex: 0 0 83.3333%; max-width: 83.3333%; }
+    .col-cupo { flex: 0 0 20%; max-width: 20%; }
+
+    /* ===== INPUTS & SELECTS ===== */
+    .form-control {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      padding: 10px 14px;
+      font-size: 14px;
+      background-color: #ffffff;
+      color: #0f172a;
+      box-shadow: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    /* ===== BOTONES ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: 10px;
+      font-weight: 600;
+      padding: 10px 20px;
+      font-size: 14px;
+      transition: all 0.2s ease-in-out;
+      border: none;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+    .btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .btn-success { background-color: #10b981; color: #ffffff; }
+    .btn-danger  { background-color: #ef4444; color: #ffffff; }
+    .btn-primary { background-color: #0f172a; color: #ffffff; }
+    .btn-default {
+      background-color: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-edit-asp {
+      background-color: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 6px 12px;
+      font-size: 13px;
+      border-radius: 8px;
+    }
+    .btn-edit-asp:hover:not(:disabled) {
+      background-color: #e0f2fe;
+      border-color: #0284c7;
+      color: #0284c7;
+    }
+    .btn-logout {
+      width: calc(100% - 20px);
+      margin: 10px auto;
+      display: flex;
+    }
+
+    /* ===== FILA ASPIRANTE ===== */
+    .asp-registrado-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+    }
+
+    .control-row {
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .control-row:last-child { border-bottom: none; }
+
+    /* ===== BANNERS ===== */
+    .banner-info {
+      background-color: #f1f5f9;
+      border-left: 5px solid #64748b;
+      color: #334155;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .banner-warning {
+      background-color: #fffbeb;
+      border-left: 5px solid #f59e0b;
+      color: #92400e;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+    .banner-success {
+      background-color: #ecfdf5;
+      border-left: 5px solid #10b981;
+      color: #065f46;
+      padding: 16px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .partial-box {
+      background-color: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-left: 5px solid #10b981;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    /* ===== TABLA HISTÓRICA (ESTILO DATATABLES) ===== */
+    .dt-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      color: #334155;
+    }
+    .dt-controls select,
+    .dt-controls input {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .dt-controls input:focus,
+    .dt-controls select:focus {
+      border-color: #0284c7;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.15);
+    }
+
+    .dt-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    }
+
+    table.dataTable {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 12px;
+      font-size: 13.5px;
+    }
+    table.dataTable thead th {
+      background-color: #0f172a;
+      color: #ffffff;
+      border: none;
+      padding: 12px 16px;
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 600;
+    }
+    table.dataTable thead th.no-sort { cursor: default; }
+    table.dataTable thead th .sort-icon {
+      margin-left: 6px;
+      font-size: 11px;
+      opacity: 0.55;
+    }
+    table.dataTable thead th.sorted .sort-icon { opacity: 1; color: #38bdf8; }
+
+    table.dataTable tbody td {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      white-space: nowrap;
+    }
+    table.dataTable tbody tr:last-child td { border-bottom: none; }
+
+    .dt-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #475569;
+    }
+    .dt-pagination {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .dt-page-btn {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 13px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .dt-page-btn:hover:not(:disabled) { background: #f1f5f9; }
+    .dt-page-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+    .dt-page-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 2000;
+    }
+    .modal-dialog {
+      width: 100%;
+      max-width: 540px;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+    }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 0;
+    }
+    .modal-body { padding: 20px; }
+    .modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #f8fafc;
+    }
+    .modal-footer-right { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* ===== TOASTS ===== */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 3000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 360px;
+    }
+    .toast {
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.16);
+      border-left: 5px solid #0284c7;
+      background: #ffffff;
+      color: #0f172a;
+      cursor: pointer;
+      animation: fadeSlideIn 0.2s ease;
+    }
+    .toast-message { border-left-color: #10b981; background: #ecfdf5; color: #065f46; }
+    .toast-warning { border-left-color: #f59e0b; background: #fffbeb; color: #92400e; }
+    .toast-error   { border-left-color: #ef4444; background: #fef2f2; color: #991b1b; }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .loading-placeholder {
+      text-align: center;
+      color: #64748b;
+      padding: 26px 12px;
+      font-size: 14px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 900px) {
+      .col-cupo { flex: 0 0 33.3333%; max-width: 33.3333%; }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar-toggle { display: flex; align-items: center; }
+      .header-logo { width: auto; border-right: none; padding: 0 8px; }
+      .main-sidebar { transform: translateX(-100%); }
+      .main-sidebar.open { transform: translateX(0); }
+      .sidebar-backdrop.open { display: block; }
+      .content-wrapper { margin-left: 0; padding: 14px; }
+      .col-2, .col-3, .col-4, .col-5, .col-10 { flex: 0 0 100%; max-width: 100%; }
+      .col-cupo { flex: 0 0 50%; max-width: 50%; }
+      .login-card { padding: 28px 22px; }
+      .modal-footer { flex-direction: column-reverse; align-items: stretch; }
+      .modal-footer-right { justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== VISTA INICIAL DE VERIFICACIÓN ===== -->
+  <div id="view-boot" class="loading-placeholder" style="padding-top: 20vh;">
+    <i class="fa-solid fa-spinner fa-spin" style="font-size: 24px; color: #0284c7;"></i>
+    <p style="margin-top: 10px;">Cargando...</p>
+  </div>
+
+  <!-- ===== VISTA LOGIN ===== -->
+  <div id="view-login" class="hidden">
+    <div class="login-card">
+      <div class="login-logo"><i class="fa-solid fa-shield-halved"></i></div>
+      <h3 style="text-align:center; font-weight:700; color:#0f172a; margin:0 0 5px 0; font-size:22px;">Gestión de Guardavidas</h3>
+      <p style="text-align:center; color:#64748b; font-size:13px; margin:0 0 25px 0;">Plataforma Operativa Aspirantes</p>
+
+      <div class="form-group">
+        <label for="txt_usuario">Usuario:</label>
+        <input id="txt_usuario" type="text" class="form-control" autocomplete="username">
+      </div>
+
+      <label for="txt_password" style="display:block; font-weight:600; margin-bottom:6px; color:#334155; font-size:13px;">Contraseña:</label>
+      <div class="pwd-wrapper">
+        <input id="txt_password" type="password" class="form-control" autocomplete="current-password">
+        <button id="toggle_pwd" type="button" aria-label="Mostrar u ocultar contraseña">
+          <i class="fa-solid fa-eye"></i>
+        </button>
+      </div>
+
+      <button id="btn_login" type="button" class="btn btn-primary" style="width:100%; padding:12px; margin-top:5px;">
+        Ingresar al Sistema
+      </button>
+      <p id="mensaje_error" style="color:#ef4444; margin:15px 0 0 0; text-align:center; font-weight:500; font-size:13px;"></p>
+    </div>
+  </div>
+
+  <!-- ===== APLICACIÓN PRINCIPAL ===== -->
+  <div id="view-app" class="hidden">
+    <header class="main-header">
+      <button id="btn-sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Menú">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="header-logo">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Control Guardavidas</span>
+      </div>
+    </header>
+
+    <div id="sidebar-backdrop" class="sidebar-backdrop"></div>
+
+    <aside id="main-sidebar" class="main-sidebar">
+      <ul id="menu_dinamico" class="sidebar-menu"></ul>
+    </aside>
+
+    <main id="interfaz_principal" class="content-wrapper"></main>
+  </div>
+
+  <!-- ===== MODAL DE EDICIÓN (DIRECTOR) ===== -->
+  <div id="modal-edicion" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h4 id="modal-edicion-titulo" class="modal-title"></h4>
+      </div>
+      <div class="modal-body">
+        <p id="modal-edicion-subtitulo" style="color:#64748b; font-size:13px; margin:0 0 14px 0;"></p>
+        <div class="form-group" style="margin-bottom:6px;">
+          <label for="modal_nuevo_nombre">Nombre y Apellido (máx. 30 caracteres):</label>
+          <input id="modal_nuevo_nombre" type="text" maxlength="30" class="form-control">
+        </div>
+        <p style="color:#64748b; font-size:12px; margin:6px 0 0 0;">
+          Si el aspirante no puede asistir y aún no tiene reemplazo, puede borrarlo para liberar nuevamente el cupo.
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn_borrar_asp_dir" type="button" class="btn btn-danger">
+          <i class="fa-solid fa-trash"></i> Borrar aspirante (liberar cupo)
+        </button>
+        <div class="modal-footer-right">
+          <button id="btn_cancelar_edicion" type="button" class="btn btn-default">Cancelar</button>
+          <button id="btn_confirmar_edicion_asp" type="button" class="btn btn-success">
+            <i class="fa-solid fa-check"></i> Guardar cambio
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NOTIFICACIONES ===== -->
+  <div id="toast-container"></div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      var API_URL = 'https://script.google.com/macros/s/AKfycbwd3Ect-9NAwrcva39k6Xfi_vQ5n7r7e2KTxlMj-v38QbLpxxjA-JB8YzhQW8UibiRr/exec';
+      var STORAGE_KEY = 'cg_session_v1';
+
+      var state = {
+        token: null,
+        usuario: null,
+        rol: null,
+        escuela: null,
+        hoyIso: '',
+        hoyStr: '',
+        predios: ['La Florida', 'Rambla Catalunya', 'Piletas del Parque Alem'],
+        turnos: ['Turno mañana', 'Turno tarde'],
+        escuelas: ['Cruz Roja', 'EPI', 'San Martín', 'YMCA', 'IAD'],
+        pestanaActiva: null,
+
+        // Filtros persistidos en memoria durante la sesión
+        fechaJefe: '',
+        predioJefe: 'La Florida',
+        turnoJefe: 'Turno mañana',
+
+        fechaDir: '',
+        predioDir: 'La Florida',
+        turnoDir: 'Turno mañana',
+
+        fechaAudit: '',
+        predioAudit: 'La Florida',
+        turnoAudit: 'Turno mañana',
+
+        // Datos activos
+        asistSlotActual: [],
+        asistPendientesActual: [],
+        edicionAsp: null,
+        modalBusy: false,
+        guardandoAsist: false,
+        guardandoControl: false,
+        guardandoCrono: false,
+
+        // Estado DataTable
+        dt: {
+          headers: [],
+          idxFecha: -1,
+          idxEstado: -1,
+          rows: [],
+          search: '',
+          pageLength: 10,
+          page: 1,
+          sortCol: null, // null = orden default (Fecha desc); -1 = # índice
+          sortDir: 'desc'
+        },
+
+        dirReqSeq: 0,
+        ctrlReqSeq: 0
+      };
+
+      // =====================================================================
+      // COMUNICACIÓN CON GOOGLE APPS SCRIPT (SIN COOKIES DE GOOGLE)
+      // =====================================================================
+
+      function callApi(action, args, onSuccess, onFailure) {
+        fetch(API_URL, {
+          method: 'POST',
+          credentials: 'omit',
+          redirect: 'follow',
+          headers: {
+            'Content-Type': 'text/plain;charset=utf-8'
+          },
+          body: JSON.stringify({
+            action: action,
+            args: args || []
+          })
+        })
+          .then(function(response) {
+            return response.text().then(function(text) {
+              if (!response.ok) {
+                throw new Error('HTTP ' + response.status);
+              }
+              try {
+                return JSON.parse(text);
+              } catch (parseErr) {
+                throw new Error('Respuesta no válida del servidor. Verifique la implementación en Apps Script.');
+              }
+            });
+          })
+          .then(function(data) {
+            if (typeof onSuccess === 'function') onSuccess(data);
+          })
+          .catch(function(err) {
+            if (window.console && typeof console.error === 'function') {
+              console.error('Error API (' + action + '):', err);
+            }
+            if (typeof onFailure === 'function') onFailure(err);
+          });
+      }
+
+      // =====================================================================
+      // HELPERS GENERALES
+      // =====================================================================
+
+      function escapeHtml(str) {
+        return String(str === null || str === undefined ? '' : str)
+          .replace(/&/g, '&' + 'amp;')
+          .replace(/</g, '&' + 'lt;')
+          .replace(/>/g, '&' + 'gt;')
+          .replace(/"/g, '&' + 'quot;')
+          .replace(/'/g, '&' + '#39;');
+      }
+
+      function saveSessionStorage() {
+        try {
+          if (state.token) {
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+              token: state.token,
+              pestanaActiva: state.pestanaActiva
+            }));
+          } else {
+            sessionStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (e) {}
+      }
+
+      function loadSessionStorage() {
+        try {
+          var raw = sessionStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function clearSessionStorage() {
+        try {
+          sessionStorage.removeItem(STORAGE_KEY);
+        } catch (e) {}
+      }
+
+      function showToast(message, type) {
+        var container = document.getElementById('toast-container');
+        var div = document.createElement('div');
+        var cls = 'toast ';
+        if (type === 'warning') cls += 'toast-warning';
+        else if (type === 'error') cls += 'toast-error';
+        else cls += 'toast-message';
+        div.className = cls;
+        div.textContent = message;
+        div.addEventListener('click', function() {
+          if (div.parentNode) div.parentNode.removeChild(div);
+        });
+        container.appendChild(div);
+        setTimeout(function() {
+          if (div.parentNode) div.parentNode.removeChild(div);
+        }, 4500);
+      }
+
+      function handleAuthError(res) {
+        if (res && res.authError) {
+          resetToLogin(res.message || 'Su sesión expiró. Vuelva a ingresar al sistema.');
+          return true;
+        }
+        return false;
+      }
+
+      function isoToFechaStr(iso) {
+        var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (!m) return '';
+        return m[3] + '/' + m[2] + '/' + m[1];
+      }
+
+      function fechaStrToYmd(fechaStr) {
+        var m = String(fechaStr || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (!m) return 0;
+        return parseInt(m[3], 10) * 10000 + parseInt(m[2], 10) * 100 + parseInt(m[1], 10);
+      }
+
+      function buildOptionsHtml(list, selected) {
+        return list.map(function(val) {
+          var sel = val === selected ? ' selected' : '';
+          return '<option value="' + escapeHtml(val) + '"' + sel + '>' + escapeHtml(val) + '</option>';
+        }).join('');
+      }
+
+      function closeSidebarMobile() {
+        document.getElementById('main-sidebar').classList.remove('open');
+        document.getElementById('sidebar-backdrop').classList.remove('open');
+      }
+
+      function initSessionState(data, savedTab) {
+        state.token = data.token;
+        state.usuario = data.usuario;
+        state.rol = data.rol;
+        state.escuela = data.escuela;
+        state.hoyIso = data.hoyIso;
+        state.hoyStr = data.hoyStr;
+        if (Array.isArray(data.predios)) state.predios = data.predios;
+        if (Array.isArray(data.turnos)) state.turnos = data.turnos;
+        if (Array.isArray(data.escuelas)) state.escuelas = data.escuelas;
+
+        state.fechaJefe = state.hoyIso;
+        state.fechaDir = state.hoyIso;
+        state.fechaAudit = state.hoyIso;
+        state.predioJefe = state.predios[0];
+        state.turnoJefe = state.turnos[0];
+        state.predioDir = state.escuela === 'IAD' ? 'Rambla Catalunya' : state.predios[0];
+        state.turnoDir = state.turnos[0];
+        state.predioAudit = state.predios[0];
+        state.turnoAudit = state.turnos[0];
+
+        if (state.rol === 'jefe') {
+          state.pestanaActiva = (savedTab === 'auditoria_faltas' || savedTab === 'definir_cronograma')
+            ? savedTab
+            : 'definir_cronograma';
+        } else if (state.rol === 'control') {
+          state.pestanaActiva = 'auditoria_faltas';
+        } else {
+          state.pestanaActiva = 'cargar_guardia';
+        }
+        saveSessionStorage();
+      }
+
+      function resetToLogin(warningMsg) {
+        state.token = null;
+        state.usuario = null;
+        state.rol = null;
+        state.escuela = null;
+        state.pestanaActiva = null;
+        state.asistSlotActual = [];
+        state.asistPendientesActual = [];
+        state.edicionAsp = null;
+        closeModal(true);
+        clearSessionStorage();
+
+        document.getElementById('view-boot').classList.add('hidden');
+        document.getElementById('view-app').classList.add('hidden');
+        document.getElementById('view-login').classList.remove('hidden');
+        document.getElementById('txt_password').value = '';
+        document.getElementById('mensaje_error').textContent = '';
+
+        var btnLogin = document.getElementById('btn_login');
+        btnLogin.disabled = false;
+        btnLogin.textContent = 'Ingresar al Sistema';
+
+        if (warningMsg) showToast(warningMsg, 'warning');
+      }
+
+      function enterApp() {
+        document.getElementById('view-boot').classList.add('hidden');
+        document.getElementById('view-login').classList.add('hidden');
+        document.getElementById('view-app').classList.remove('hidden');
+        renderSidebar();
+        renderActiveView();
+      }
+
+      // =====================================================================
+      // SIDEBAR Y NAVEGACIÓN
+      // =====================================================================
+
+      function renderSidebar() {
+        var menu = document.getElementById('menu_dinamico');
+        var html = '';
+
+        if (state.rol === 'jefe') {
+          html += '<li class="' + (state.pestanaActiva === 'definir_cronograma' ? 'active' : '') + '">' +
+                    '<a data-tab="definir_cronograma"><i class="fa-solid fa-calendar-plus"></i><span>Definir Cronograma</span></a>' +
+                  '</li>' +
+                  '<li class="' + (state.pestanaActiva === 'auditoria_faltas' ? 'active' : '') + '">' +
+                    '<a data-tab="auditoria_faltas"><i class="fa-solid fa-clipboard-check"></i><span>Control</span></a>' +
+                  '</li>';
+        } else if (state.rol === 'control') {
+          html += '<li class="active">' +
+                    '<a data-tab="auditoria_faltas"><i class="fa-solid fa-clipboard-check"></i><span>Control</span></a>' +
+                  '</li>';
+        } else {
+          html += '<li class="active">' +
+                    '<a data-tab="cargar_guardia"><i class="fa-solid fa-clipboard-user"></i><span>Nómina - ' + escapeHtml(state.escuela) + '</span></a>' +
+                  '</li>';
+        }
+
+        html += '<li><hr class="sidebar-divider"></li>' +
+                '<li><button id="btn_logout" type="button" class="btn btn-danger btn-logout">Cerrar Sesión</button></li>';
+
+        menu.innerHTML = html;
+
+        menu.querySelectorAll('a[data-tab]').forEach(function(link) {
+          link.addEventListener('click', function() {
+            var tab = link.getAttribute('data-tab');
+            if (tab && tab !== state.pestanaActiva) {
+              state.pestanaActiva = tab;
+              saveSessionStorage();
+              renderSidebar();
+              renderActiveView();
+            }
+            closeSidebarMobile();
+          });
+        });
+
+        var logoutBtn = document.getElementById('btn_logout');
+        if (logoutBtn) {
+          logoutBtn.addEventListener('click', function() {
+            var oldToken = state.token;
+            logoutBtn.disabled = true;
+            closeSidebarMobile();
+            resetToLogin();
+            if (oldToken) {
+              callApi('cerrarSesion', [oldToken]);
+            }
+          });
+        }
+      }
+
+      function renderActiveView() {
+        var container = document.getElementById('interfaz_principal');
+        if (state.rol === 'jefe' && state.pestanaActiva === 'definir_cronograma') {
+          renderVistaDefinirCronograma(container);
+        } else if ((state.rol === 'jefe' || state.rol === 'control') && state.pestanaActiva === 'auditoria_faltas') {
+          renderVistaControl(container);
+        } else if (state.rol === 'director') {
+          renderVistaDirector(container);
+        }
+      }
+
+      // =====================================================================
+      // VISTA 1: JEFE - DEFINIR CRONOGRAMA
+      // =====================================================================
+
+      function renderVistaDefinirCronograma(container) {
+        var cupoFields = [
+          { id: 'cupo_cruzroja',  label: 'Cruz Roja:',  key: 'Cruz Roja' },
+          { id: 'cupo_epi',       label: 'EPI:',        key: 'EPI' },
+          { id: 'cupo_sanmartin', label: 'San Martín:', key: 'San Martín' },
+          { id: 'cupo_ymca',      label: 'YMCA:',       key: 'YMCA' },
+          { id: 'cupo_iad',       label: 'IAD:',        key: 'IAD' }
+        ];
+
+        var cuposHtml = cupoFields.map(function(f) {
+          return '<div class="col col-cupo">' +
+                   '<div class="form-group" style="margin-bottom:0;">' +
+                     '<label for="' + f.id + '">' + f.label + '</label>' +
+                     '<input id="' + f.id + '" data-escuela="' + escapeHtml(f.key) + '" type="number" min="0" value="0" class="form-control">' +
+                   '</div>' +
+                 '</div>';
+        }).join('');
+
+        container.innerHTML =
+          '<div class="box box-primary">' +
+            '<div class="box-header"><h3 class="box-title">1. Configurar Jornada, Predio y Turno</h3></div>' +
+            '<div class="box-body">' +
+              '<p style="color:#64748b; margin:0 0 15px 0; font-size:13px;">Varíen entre Fecha, Predio y Turno para la asignación de aspirantes en los predios</p>' +
+              '<div class="row">' +
+                '<div class="col col-4"><div class="form-group" style="margin-bottom:0;"><label for="fecha_jefe">Fecha de Guardia:</label><input id="fecha_jefe" type="date" class="form-control" value="' + escapeHtml(state.fechaJefe) + '"></div></div>' +
+                '<div class="col col-4"><div class="form-group" style="margin-bottom:0;"><label for="predio_jefe">Predio:</label><select id="predio_jefe" class="form-control">' + buildOptionsHtml(state.predios, state.predioJefe) + '</select></div></div>' +
+                '<div class="col col-4"><div class="form-group" style="margin-bottom:0;"><label for="turno_jefe">Turno de Guardia:</label><select id="turno_jefe" class="form-control">' + buildOptionsHtml(state.turnos, state.turnoJefe) + '</select></div></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="box box-warning">' +
+            '<div class="box-header"><h3 class="box-title">2. Cupo de Aspirantes</h3></div>' +
+            '<div class="box-body">' +
+              '<p style="color:#64748b; margin:0 0 15px 0; font-size:13px;">Definir cuantos aspirantes de cada escuela quieren</p>' +
+              '<div class="row">' + cuposHtml + '</div>' +
+              '<br>' +
+              '<button id="btn_guardar_cronograma" type="button" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> Publicar Cronograma</button>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('fecha_jefe').addEventListener('change', function(e) {
+          state.fechaJefe = e.target.value;
+        });
+        document.getElementById('predio_jefe').addEventListener('change', function(e) {
+          state.predioJefe = e.target.value;
+        });
+        document.getElementById('turno_jefe').addEventListener('change', function(e) {
+          state.turnoJefe = e.target.value;
+        });
+
+        var btn = document.getElementById('btn_guardar_cronograma');
+        btn.addEventListener('click', function() {
+          if (state.guardandoCrono) return;
+          var fechaIso = document.getElementById('fecha_jefe').value;
+          var predio = document.getElementById('predio_jefe').value;
+          var turno = document.getElementById('turno_jefe').value;
+          if (!fechaIso) {
+            showToast('Seleccione una fecha válida.', 'warning');
+            return;
+          }
+          var cupos = {};
+          cupoFields.forEach(function(f) {
+            var val = parseInt(document.getElementById(f.id).value, 10);
+            cupos[f.key] = isNaN(val) || val < 0 ? 0 : val;
+          });
+
+          state.guardandoCrono = true;
+          btn.disabled = true;
+          btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+
+          callApi(
+            'guardarCronograma',
+            [state.token, {
+              fechaIso: fechaIso,
+              predio: predio,
+              turno: turno,
+              cupos: cupos
+            }],
+            function(res) {
+              state.guardandoCrono = false;
+              btn.disabled = false;
+              btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Publicar Cronograma';
+              if (handleAuthError(res)) return;
+              if (res && res.ok) {
+                showToast(res.message || 'Cronograma publicado exitosamente.', res.type || 'message');
+              } else {
+                showToast((res && res.message) || 'Error al guardar el cronograma.', (res && res.type) || 'error');
+              }
+            },
+            function(err) {
+              state.guardandoCrono = false;
+              btn.disabled = false;
+              btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Publicar Cronograma';
+              showToast('Error de conexión: ' + (err && err.message ? err.message : err), 'error');
+            }
+          );
+        });
+      }
+
+      // =====================================================================
+      // VISTA 2: DIRECTOR
+      // =====================================================================
+
+      function renderVistaDirector(container) {
+        var opcionesPrediosDir = state.escuela === 'IAD' ? ['Rambla Catalunya'] : state.predios;
+        if (opcionesPrediosDir.indexOf(state.predioDir) === -1) {
+          state.predioDir = opcionesPrediosDir[0];
+        }
+
+        container.innerHTML =
+          '<div class="box box-info">' +
+            '<div class="box-header"><h3 class="box-title">Cronograma - ' + escapeHtml(state.escuela) + '</h3></div>' +
+            '<div class="box-body">' +
+              '<div class="row">' +
+                '<div class="col col-4"><div class="form-group" style="margin-bottom:0;"><label for="fecha_dir">Fecha de Guardia:</label><input id="fecha_dir" type="date" class="form-control" value="' + escapeHtml(state.fechaDir) + '"></div></div>' +
+                '<div class="col col-4"><div class="form-group" style="margin-bottom:0;"><label for="predio_dir">Predio:</label><select id="predio_dir" class="form-control">' + buildOptionsHtml(opcionesPrediosDir, state.predioDir) + '</select></div></div>' +
+                '<div class="col col-4"><div class="form-group" style="margin-bottom:0;"><label for="turno_dir">Turno:</label><select id="turno_dir" class="form-control">' + buildOptionsHtml(state.turnos, state.turnoDir) + '</select></div></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div id="pantalla_carga_cupos_dir"></div>';
+
+        document.getElementById('fecha_dir').addEventListener('change', function(e) {
+          state.fechaDir = e.target.value;
+          cargarDatosDirector();
+        });
+        document.getElementById('predio_dir').addEventListener('change', function(e) {
+          state.predioDir = e.target.value;
+          cargarDatosDirector();
+        });
+        document.getElementById('turno_dir').addEventListener('change', function(e) {
+          state.turnoDir = e.target.value;
+          cargarDatosDirector();
+        });
+
+        cargarDatosDirector();
+      }
+
+      function cargarDatosDirector() {
+        var target = document.getElementById('pantalla_carga_cupos_dir');
+        if (!target || !state.fechaDir) return;
+
+        var reqId = ++state.dirReqSeq;
+        target.innerHTML = '<div class="loading-placeholder"><i class="fa-solid fa-spinner fa-spin"></i> Cargando cupos...</div>';
+
+        callApi(
+          'getDirectorData',
+          [state.token, state.fechaDir, state.predioDir, state.turnoDir],
+          function(res) {
+            if (reqId !== state.dirReqSeq) return;
+            if (handleAuthError(res)) return;
+            if (!res || !res.ok) {
+              target.innerHTML = '<div class="banner-warning">' + escapeHtml((res && res.message) || 'No se pudieron cargar los datos.') + '</div>';
+              return;
+            }
+            renderPanelDirector(res.data);
+          },
+          function(err) {
+            if (reqId !== state.dirReqSeq) return;
+            target.innerHTML = '<div class="banner-warning">Error al conectar con la planilla: ' + escapeHtml(err && err.message ? err.message : err) + '</div>';
+          }
+        );
+      }
+
+      function renderListaRegistradosHtml(asistSlot) {
+        return asistSlot.map(function(row, k) {
+          var accionHtml = '';
+          if (row.esEditable) {
+            accionHtml =
+              '<button type="button" class="btn btn-edit-asp" data-edit-idx="' + k + '" title="Editar nombre o borrar aspirante (disponible hasta el día anterior a la guardia)">' +
+                '<i class="fa-solid fa-pen"></i> Editar' +
+              '</button>';
+          } else if (row.Estado !== 'Pendiente de Control') {
+            accionHtml =
+              '<span style="font-size:12px; color:#64748b; font-weight:500;">' +
+                '<i class="fa-solid fa-lock"></i> Auditado (' + escapeHtml(row.Estado) + ')' +
+              '</span>';
+          } else {
+            accionHtml =
+              '<span style="font-size:12px; color:#64748b; font-weight:500;">' +
+                '<i class="fa-solid fa-lock"></i> Bloqueado (día de guardia)' +
+              '</span>';
+          }
+
+          return '<div class="asp-registrado-item">' +
+                   '<div>' +
+                     '<span style="color:#64748b; font-size:12px; font-weight:600; margin-right:8px;">Cupo ' + (k + 1) + ':</span>' +
+                     '<strong style="color:#0f172a; font-size:14px;">' + escapeHtml(row.Aspirante) + '</strong>' +
+                   '</div>' +
+                   accionHtml +
+                 '</div>';
+        }).join('');
+      }
+
+      function renderPanelDirector(data) {
+        var target = document.getElementById('pantalla_carga_cupos_dir');
+        if (!target) return;
+
+        state.asistSlotActual = data.asistSlot || [];
+
+        var html = '';
+
+        // Banner global
+        if (data.banner) {
+          var bClass = 'banner-info';
+          var bIcon = 'fa-circle-info';
+          if (data.banner.tipo === 'warning') { bClass = 'banner-warning'; bIcon = 'fa-triangle-exclamation'; }
+          else if (data.banner.tipo === 'success') { bClass = 'banner-success'; bIcon = 'fa-circle-check'; }
+
+          html += '<div class="' + bClass + '">' +
+                    '<h5 style="margin:0; font-weight:700; font-size:14px;"><i class="fa-solid ' + bIcon + '"></i> ' + escapeHtml(data.banner.titulo) + '</h5>' +
+                    '<p style="margin:4px 0 0 0; font-size:13px;">' + escapeHtml(data.banner.texto) + '</p>' +
+                  '</div>';
+        }
+
+        // Cuerpo del slot
+        if (data.cuposExigidos === 0) {
+          html += '<div class="box box-warning">' +
+                    '<div class="box-header"><h3 class="box-title">Sin Requerimientos</h3></div>' +
+                    '<div class="box-body"><p style="margin:0;">No se le ha asignado cupos obligatorios para este predio y turno.</p></div>' +
+                  '</div>';
+        } else if (data.cuposRestantes === 0) {
+          var notaEdicion = data.esAntesDelDia
+            ? '<p style="font-size:12px; color:#64748b; margin:12px 0 0 0;"><i class="fa-solid fa-pen"></i> Puede cambiar un nombre o liberar un cupo presionando <strong>Editar</strong> hasta el día anterior a la guardia.</p>'
+            : '<p style="font-size:12px; color:#64748b; font-style:italic; margin:12px 0 0 0;"><i class="fa-solid fa-lock"></i> Las ediciones se bloquean el mismo día de la guardia. Para cambios de último momento, comuníquese directamente con Leo Manino.</p>';
+
+          html += '<div class="box box-success">' +
+                    '<div class="box-header"><h3 class="box-title">✅ Nómina Registrada</h3></div>' +
+                    '<div class="box-body">' +
+                      '<div style="padding:6px;">' +
+                        '<h4 style="color:#065f46; font-weight:700; margin:0 0 8px 0;"><i class="fa-solid fa-circle-check"></i> Carga finalizada para este turno</h4>' +
+                        '<p style="margin:0 0 12px 0;">Ya ha enviado la nómina completa de los ' + data.cuposExigidos + ' aspirantes requeridos.</p>' +
+                        '<hr style="border:none; border-top:1px solid #e2e8f0; margin:14px 0;">' +
+                        '<p style="margin:0 0 10px 0; color:#334155;"><strong>Aspirantes designados:</strong></p>' +
+                        renderListaRegistradosHtml(state.asistSlotActual) +
+                        notaEdicion +
+                      '</div>' +
+                    '</div>' +
+                  '</div>';
+        } else {
+          var bloqueYaCargados = '';
+          if (data.cuposCargados > 0) {
+            var subtextoParcial = data.esAntesDelDia
+              ? 'Puede editar o borrar los ya cargados con el lápiz hasta el día anterior a la guardia, o completar abajo los cupos restantes.'
+              : 'Los aspirantes ya cargados quedaron bloqueados por ser el día de la guardia. Complete abajo los cupos restantes.';
+
+            bloqueYaCargados =
+              '<div class="partial-box">' +
+                '<p style="margin:0 0 10px 0; color:#065f46; font-weight:700; font-size:13px;">' +
+                  '<i class="fa-solid fa-circle-check"></i> Ya registrados (' + data.cuposCargados + ' de ' + data.cuposExigidos + '):' +
+                '</p>' +
+                renderListaRegistradosHtml(state.asistSlotActual) +
+                '<p style="margin:8px 0 0 0; color:#047857; font-size:12px;">' + subtextoParcial + '</p>' +
+              '</div>';
+          }
+
+          var inputsHtml = '';
+          for (var i = 1; i <= data.cuposRestantes; i++) {
+            var nroReal = data.cuposCargados + i;
+            inputsHtml +=
+              '<div class="row row-center">' +
+                '<div class="col col-2" style="margin-bottom:10px;"><span style="font-weight:600; color:#334155; font-size:14px;">Aspirante ' + nroReal + ':</span></div>' +
+                '<div class="col col-10" style="margin-bottom:10px;"><input id="asp_nombre_' + i + '" type="text" maxlength="30" class="form-control" placeholder="Nombre y Apellido (máx. 30 caracteres)"></div>' +
+              '</div>';
+          }
+
+          html += '<div class="box box-primary">' +
+                    '<div class="box-header"><h3 class="box-title">Cargar Nómina - Cupos Disponibles: ' + data.cuposRestantes + ' de ' + data.cuposExigidos + '</h3></div>' +
+                    '<div class="box-body">' +
+                      bloqueYaCargados +
+                      '<p style="margin:0 0 14px 0;">Ingrese Nombre y Apellido de los aspirantes disponibles para la Fecha, Predio y Turno seleccionado (máximo 30 caracteres por aspirante):</p>' +
+                      inputsHtml +
+                      '<br>' +
+                      '<button id="btn_guardar_asistencia_dir" type="button" class="btn btn-success"><i class="fa-solid fa-paper-plane"></i> Enviar Nómina de Guardia</button>' +
+                    '</div>' +
+                  '</div>';
+        }
+
+        target.innerHTML = html;
+
+        // Eventos para editar aspirantes
+        target.querySelectorAll('button[data-edit-idx]').forEach(function(btnEdit) {
+          btnEdit.addEventListener('click', function() {
+            var idxK = parseInt(btnEdit.getAttribute('data-edit-idx'), 10);
+            abrirModalEdicion(idxK);
+          });
+        });
+
+        // Evento para enviar nómina (con bloqueo anti doble clic)
+        var btnGuardar = document.getElementById('btn_guardar_asistencia_dir');
+        if (btnGuardar) {
+          btnGuardar.addEventListener('click', function() {
+            if (state.guardandoAsist) return;
+            var nombres = [];
+            for (var i = 1; i <= data.cuposRestantes; i++) {
+              var inp = document.getElementById('asp_nombre_' + i);
+              nombres.push(inp ? inp.value : '');
+            }
+
+            state.guardandoAsist = true;
+            btnGuardar.disabled = true;
+            btnGuardar.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando nómina...';
+
+            var reqFecha = state.fechaDir;
+            var reqPredio = state.predioDir;
+            var reqTurno = state.turnoDir;
+
+            callApi(
+              'guardarAsistenciaDir',
+              [state.token, {
+                fechaIso: reqFecha,
+                predio: reqPredio,
+                turno: reqTurno,
+                nombres: nombres
+              }],
+              function(res) {
+                state.guardandoAsist = false;
+                if (handleAuthError(res)) return;
+
+                if (res && res.rehabilitarSolo) {
+                  showToast(res.message, res.type || 'warning');
+                  btnGuardar.disabled = false;
+                  btnGuardar.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar Nómina de Guardia';
+                  return;
+                }
+
+                if (res && res.ok) {
+                  showToast(res.message, res.type || 'message');
+                  if (res.data && state.fechaDir === reqFecha && state.predioDir === reqPredio && state.turnoDir === reqTurno) {
+                    renderPanelDirector(res.data);
+                  } else {
+                    cargarDatosDirector();
+                  }
+                } else {
+                  btnGuardar.disabled = false;
+                  btnGuardar.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar Nómina de Guardia';
+                  showToast((res && res.message) || 'Error al guardar la nómina.', (res && res.type) || 'error');
+                }
+              },
+              function(err) {
+                state.guardandoAsist = false;
+                btnGuardar.disabled = false;
+                btnGuardar.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar Nómina de Guardia';
+                showToast('Error de conexión: ' + (err && err.message ? err.message : err), 'error');
+              }
+            );
+          });
+        }
+      }
+
+      // =====================================================================
+      // MODAL EDICIÓN / BORRADO DE ASPIRANTE
+      // =====================================================================
+
+      function abrirModalEdicion(idxK) {
+        var row = state.asistSlotActual[idxK];
+        if (!row) return;
+        if (row.Estado !== 'Pendiente de Control') {
+          showToast('Este aspirante ya fue auditado en el predio y no puede modificarse.', 'warning');
+          return;
+        }
+        if (!row.esEditable) {
+          showToast('No se pueden realizar modificaciones el mismo día de la guardia ni en fechas pasadas.', 'warning');
+          cargarDatosDirector();
+          return;
+        }
+
+        state.edicionAsp = {
+          fecha: row.Fecha,
+          predio: row.Predio,
+          turno: row.Turno,
+          escuela: row.Escuela,
+          aspiranteActual: row.Aspirante,
+          slotNro: row.Slot_Nro
+        };
+
+        document.getElementById('modal-edicion-titulo').innerHTML =
+          '<i class="fa-solid fa-pen"></i> Editar Aspirante - ' + escapeHtml(row.Escuela);
+        document.getElementById('modal-edicion-subtitulo').textContent =
+          'Jornada: ' + row.Fecha + ' | ' + row.Predio + ' (' + row.Turno + ')';
+        document.getElementById('modal_nuevo_nombre').value = row.Aspirante;
+
+        setModalButtonsIdle();
+        document.getElementById('modal-edicion').classList.remove('hidden');
+        document.getElementById('modal_nuevo_nombre').focus();
+      }
+
+      function setModalButtonsIdle() {
+        state.modalBusy = false;
+        var btnSave = document.getElementById('btn_confirmar_edicion_asp');
+        var btnDel = document.getElementById('btn_borrar_asp_dir');
+        var btnCancel = document.getElementById('btn_cancelar_edicion');
+        btnSave.disabled = false;
+        btnSave.innerHTML = '<i class="fa-solid fa-check"></i> Guardar cambio';
+        btnDel.disabled = false;
+        btnDel.innerHTML = '<i class="fa-solid fa-trash"></i> Borrar aspirante (liberar cupo)';
+        btnCancel.disabled = false;
+      }
+
+      function closeModal(force) {
+        if (state.modalBusy && !force) return;
+        document.getElementById('modal-edicion').classList.add('hidden');
+        state.edicionAsp = null;
+        setModalButtonsIdle();
+      }
+
+      // =====================================================================
+      // VISTA 3: CONTROL (LEO / DAVID / AYELEN)
+      // =====================================================================
+
+      function renderVistaControl(container) {
+        container.innerHTML =
+          '<div class="box box-primary">' +
+            '<div class="box-header"><h3 class="box-title">Filtro de Control de Jornada y Predio</h3></div>' +
+            '<div class="box-body">' +
+              '<p style="color:#64748b; margin:0 0 15px 0; font-size:13px;">Varíen entre Fecha, Predio y Turno para verificar la asistencia de los aspirantes en los predios</p>' +
+              '<div class="row">' +
+                '<div class="col col-4"><div class="form-group" style="margin-bottom:0;"><label for="fecha_audit">Fecha:</label><input id="fecha_audit" type="date" class="form-control" value="' + escapeHtml(state.fechaAudit) + '"></div></div>' +
+                '<div class="col col-4"><div class="form-group" style="margin-bottom:0;"><label for="predio_audit">Predio:</label><select id="predio_audit" class="form-control">' + buildOptionsHtml(state.predios, state.predioAudit) + '</select></div></div>' +
+                '<div class="col col-4"><div class="form-group" style="margin-bottom:0;"><label for="turno_audit">Turno:</label><select id="turno_audit" class="form-control">' + buildOptionsHtml(state.turnos, state.turnoAudit) + '</select></div></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div id="panel_tomar_lista_jefe"></div>' +
+          '<div id="box-historial" class="box box-info">' +
+            '<div class="box-header">' +
+              '<h3 class="box-title">Historial General de Asistencia</h3>' +
+              '<button id="btn-toggle-historial" class="box-collapse-btn" type="button" title="Contraer/Expandir"><i class="fa-solid fa-minus"></i></button>' +
+            '</div>' +
+            '<div class="box-body" id="tabla_auditoria_completa"></div>' +
+          '</div>';
+
+        document.getElementById('fecha_audit').addEventListener('change', function(e) {
+          state.fechaAudit = e.target.value;
+          state.dt.page = 1;
+          cargarDatosControl();
+        });
+        document.getElementById('predio_audit').addEventListener('change', function(e) {
+          state.predioAudit = e.target.value;
+          cargarDatosControl();
+        });
+        document.getElementById('turno_audit').addEventListener('change', function(e) {
+          state.turnoAudit = e.target.value;
+          cargarDatosControl();
+        });
+
+        document.getElementById('btn-toggle-historial').addEventListener('click', function() {
+          var box = document.getElementById('box-historial');
+          var icon = this.querySelector('i');
+          box.classList.toggle('collapsed');
+          if (box.classList.contains('collapsed')) {
+            icon.className = 'fa-solid fa-plus';
+          } else {
+            icon.className = 'fa-solid fa-minus';
+          }
+        });
+
+        cargarDatosControl();
+      }
+
+      function cargarDatosControl() {
+        var panel = document.getElementById('panel_tomar_lista_jefe');
+        var tabla = document.getElementById('tabla_auditoria_completa');
+        if (!panel || !tabla || !state.fechaAudit) return;
+
+        var reqId = ++state.ctrlReqSeq;
+        panel.innerHTML = '<div class="loading-placeholder"><i class="fa-solid fa-spinner fa-spin"></i> Cargando control...</div>';
+        tabla.innerHTML = '<div class="loading-placeholder"><i class="fa-solid fa-spinner fa-spin"></i> Cargando historial...</div>';
+
+        callApi(
+          'getControlData',
+          [state.token, state.fechaAudit, state.predioAudit, state.turnoAudit],
+          function(res) {
+            if (reqId !== state.ctrlReqSeq) return;
+            if (handleAuthError(res)) return;
+            if (!res || !res.ok) {
+              panel.innerHTML = '<div class="banner-warning">' + escapeHtml((res && res.message) || 'Error al cargar datos.') + '</div>';
+              tabla.innerHTML = '';
+              return;
+            }
+            renderPanelControl(res.data);
+          },
+          function(err) {
+            if (reqId !== state.ctrlReqSeq) return;
+            panel.innerHTML = '<div class="banner-warning">Error al conectar con la planilla: ' + escapeHtml(err && err.message ? err.message : err) + '</div>';
+            tabla.innerHTML = '';
+          }
+        );
+      }
+
+      function renderPanelControl(data) {
+        var panel = document.getElementById('panel_tomar_lista_jefe');
+        if (!panel) return;
+
+        state.asistPendientesActual = data.asistPendientes || [];
+
+        if (data.asistJornadaCount === 0) {
+          panel.innerHTML =
+            '<div class="box box-warning">' +
+              '<div class="box-header"><h3 class="box-title">Sin Nóminas Cargadas - ' + escapeHtml(data.predio) + ' (' + escapeHtml(data.turno) + ')</h3></div>' +
+              '<div class="box-body"><p style="margin:0;">Las escuelas aún no han enviado nombres para este predio y turno.</p></div>' +
+            '</div>';
+        } else if (state.asistPendientesActual.length === 0) {
+          panel.innerHTML =
+            '<div class="box box-success">' +
+              '<div class="box-header"><h3 class="box-title">Control de Campo - ' + escapeHtml(data.predio) + ' (' + escapeHtml(data.turno) + ')</h3></div>' +
+              '<div class="box-body">' +
+                '<div style="padding:10px;">' +
+                  '<h4 style="color:#065f46; font-weight:700; margin:0 0 8px 0;"><i class="fa-solid fa-circle-check"></i> ¡Tomada de lista completa!</h4>' +
+                  '<p style="margin:0 0 6px 0;">Todos los aspirantes requeridos para este predio y turno ya fueron validados.</p>' +
+                  '<p style="font-size:13px; color:#047857; margin:0;">Se puede consultar el historial completo en la tabla de abajo.(al igual que en el excel)</p>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+        } else {
+          var estadosOpts = ['Presente', 'Ausente - Sin Aviso', 'Ausente - Justificado', 'Desaprobado'];
+          var rowsHtml = state.asistPendientesActual.map(function(row, i) {
+            return '<div class="row row-center control-row">' +
+                     '<div class="col col-5" style="margin-bottom:6px;">' +
+                       '<strong style="font-size:14px; color:#0f172a;">' + escapeHtml(row.Escuela) + ' (' + escapeHtml(row.AspiranteMostrar) + '):</strong>' +
+                       '<p style="font-size:11px; color:#64748b; margin:2px 0 0 0;">📍 Predio: ' + escapeHtml(row.Predio) + ' | ' + escapeHtml(row.Turno) + '</p>' +
+                     '</div>' +
+                     '<div class="col col-4" style="margin-bottom:6px;">' +
+                       '<select id="estado_jefe_' + i + '" class="form-control">' + buildOptionsHtml(estadosOpts, 'Presente') + '</select>' +
+                     '</div>' +
+                     '<div class="col col-3" style="margin-bottom:6px;">' +
+                       '<input id="motivo_jefe_' + i + '" type="text" class="form-control" placeholder="Motivo...">' +
+                     '</div>' +
+                   '</div>';
+          }).join('');
+
+          panel.innerHTML =
+            '<div class="box box-danger">' +
+              '<div class="box-header"><h3 class="box-title">Control de Campo - Total de Aspirantes Registrados: ' + state.asistPendientesActual.length + '</h3></div>' +
+              '<div class="box-body">' +
+                '<p style="margin:0 0 14px 0;">Verificar presencia de los Aspirantes en el predio: <strong>' + escapeHtml(data.predio) + '</strong> en el <strong>' + escapeHtml(data.turno) + '</strong></p>' +
+                rowsHtml +
+                '<br>' +
+                '<button id="btn_confirmar_presentismo_jefe" type="button" class="btn btn-danger"><i class="fa-solid fa-check-double"></i> Guardar y Validar Control</button>' +
+              '</div>' +
+            '</div>';
+
+          var btnConfirmar = document.getElementById('btn_confirmar_presentismo_jefe');
+          btnConfirmar.addEventListener('click', function() {
+            if (state.guardandoControl) return;
+
+            var items = state.asistPendientesActual.map(function(row, i) {
+              return {
+                fecha: row.Fecha,
+                predio: row.Predio,
+                turno: row.Turno,
+                escuela: row.Escuela,
+                slotNro: row.Slot_Nro,
+                aspiranteRaw: row.AspiranteRaw,
+                estado: document.getElementById('estado_jefe_' + i).value,
+                motivo: document.getElementById('motivo_jefe_' + i).value
+              };
+            });
+
+            state.guardandoControl = true;
+            btnConfirmar.disabled = true;
+            btnConfirmar.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando control...';
+
+            var reqFecha = state.fechaAudit;
+            var reqPredio = state.predioAudit;
+            var reqTurno = state.turnoAudit;
+
+            callApi(
+              'guardarControl',
+              [state.token, {
+                fechaIso: reqFecha,
+                predio: reqPredio,
+                turno: reqTurno,
+                items: items
+              }],
+              function(res) {
+                state.guardandoControl = false;
+                if (handleAuthError(res)) return;
+                if (res && res.ok) {
+                  showToast(res.message, res.type || 'message');
+                  if (res.data && state.fechaAudit === reqFecha && state.predioAudit === reqPredio && state.turnoAudit === reqTurno) {
+                    renderPanelControl(res.data);
+                  } else {
+                    cargarDatosControl();
+                  }
+                } else {
+                  btnConfirmar.disabled = false;
+                  btnConfirmar.innerHTML = '<i class="fa-solid fa-check-double"></i> Guardar y Validar Control';
+                  showToast((res && res.message) || 'Error al guardar el control.', (res && res.type) || 'error');
+                }
+              },
+              function(err) {
+                state.guardandoControl = false;
+                btnConfirmar.disabled = false;
+                btnConfirmar.innerHTML = '<i class="fa-solid fa-check-double"></i> Guardar y Validar Control';
+                showToast('Error de conexión: ' + (err && err.message ? err.message : err), 'error');
+              }
+            );
+          });
+        }
+
+        // Actualizar tabla histórica
+        state.dt.headers = data.headers || [];
+        state.dt.idxFecha = (typeof data.idxFecha === 'number') ? data.idxFecha : -1;
+        state.dt.idxEstado = (typeof data.idxEstado === 'number') ? data.idxEstado : -1;
+        state.dt.rows = data.tablaCompleta || [];
+        renderTablaHistorial();
+      }
+
+      function estadoBgColor(estado) {
+        if (estado === 'Presente') return '#d1fae5';
+        if (estado === 'Ausente - Sin Aviso') return '#ffedd5';
+        if (estado === 'Ausente - Justificado') return '#fef3c7';
+        if (estado === 'Desaprobado') return '#fee2e2';
+        if (estado === 'Pendiente de Control') return '#e0f2fe';
+        return '#ffffff';
+      }
+
+      function getFilteredSortedRows() {
+        var dt = state.dt;
+        var searchTrim = dt.search.trim().toLowerCase();
+        var fechaSelStr = isoToFechaStr(state.fechaAudit);
+
+        // Si search está vacío -> solo día seleccionado; si hay búsqueda -> histórico completo
+        var base;
+        if (searchTrim === '' && dt.idxFecha >= 0) {
+          base = dt.rows.filter(function(r) { return r.fechaStr === fechaSelStr; });
+        } else {
+          base = dt.rows.slice();
+        }
+
+        // Renumeración 1..N sobre las filas filtradas por fecha
+        var numbered = base.map(function(r, idx) {
+          return { num: idx + 1, item: r };
+        });
+
+        // Filtro multi-término case-insensitive estilo DataTables
+        if (searchTrim !== '') {
+          var tokens = searchTrim.split(/\s+/).filter(Boolean);
+          numbered = numbered.filter(function(entry) {
+            var haystack = (entry.num + ' ' + entry.item.values.join(' ')).toLowerCase();
+            return tokens.every(function(tok) { return haystack.indexOf(tok) !== -1; });
+          });
+        }
+
+        // Ordenamiento por columna (si el usuario tocó algún encabezado)
+        if (dt.sortCol !== null) {
+          var dir = dt.sortDir === 'asc' ? 1 : -1;
+          numbered.sort(function(a, b) {
+            if (dt.sortCol === -1) {
+              return (a.num - b.num) * dir;
+            }
+            if (dt.sortCol === dt.idxFecha) {
+              return ((a.item.fechaYmd || 0) - (b.item.fechaYmd || 0)) * dir;
+            }
+            var va = String(a.item.values[dt.sortCol] || '');
+            var vb = String(b.item.values[dt.sortCol] || '');
+            var na = Number(va), nb = Number(vb);
+            if (va !== '' && vb !== '' && !isNaN(na) && !isNaN(nb)) {
+              return (na - nb) * dir;
+            }
+            return va.localeCompare(vb, 'es', { sensitivity: 'base' }) * dir;
+          });
+        }
+
+        return numbered;
+      }
+
+      function renderTablaHistorial() {
+        var container = document.getElementById('tabla_auditoria_completa');
+        if (!container) return;
+
+        var dt = state.dt;
+        if (!dt.rows || dt.rows.length === 0) {
+          container.innerHTML =
+            '<div class="dt-scroll"><table class="dataTable"><thead><tr><th class="no-sort">Mensaje</th></tr></thead>' +
+            '<tbody><tr><td>No hay registros cargados.</td></tr></tbody></table></div>';
+          return;
+        }
+
+        var filtered = getFilteredSortedRows();
+        var total = filtered.length;
+        var totalPages = Math.max(1, Math.ceil(total / dt.pageLength));
+        if (dt.page > totalPages) dt.page = totalPages;
+        if (dt.page < 1) dt.page = 1;
+
+        var startIdx = (dt.page - 1) * dt.pageLength;
+        var endIdx = Math.min(startIdx + dt.pageLength, total);
+        var pageRows = filtered.slice(startIdx, endIdx);
+
+        // Mantener foco si está escribiendo en buscador
+        var searchFocused = document.activeElement && document.activeElement.id === 'dt-search-input';
+        var caretPos = searchFocused ? document.activeElement.selectionStart : null;
+
+        var headHtml = '<th data-sort-col="-1" class="' + (dt.sortCol === -1 ? 'sorted' : '') + '">#' +
+                       '<i class="fa-solid ' + sortIconClass(-1) + ' sort-icon"></i></th>';
+        dt.headers.forEach(function(h, c) {
+          headHtml += '<th data-sort-col="' + c + '" class="' + (dt.sortCol === c ? 'sorted' : '') + '">' +
+                        escapeHtml(h) +
+                        '<i class="fa-solid ' + sortIconClass(c) + ' sort-icon"></i>' +
+                      '</th>';
+        });
+
+        var bodyHtml = '';
+        if (pageRows.length === 0) {
+          bodyHtml = '<tr><td colspan="' + (dt.headers.length + 1) + '" style="text-align:center; color:#64748b; padding:20px;">No se encontraron registros que coincidan.</td></tr>';
+        } else {
+          bodyHtml = pageRows.map(function(entry) {
+            var bg = estadoBgColor(entry.item.estado);
+            var tds = '<td>' + entry.num + '</td>' + entry.item.values.map(function(v) {
+              return '<td>' + escapeHtml(v) + '</td>';
+            }).join('');
+            return '<tr style="background-color:' + bg + ';">' + tds + '</tr>';
+          }).join('');
+        }
+
+        var lenOpts = [10, 25, 50, 100].map(function(n) {
+          return '<option value="' + n + '"' + (dt.pageLength === n ? ' selected' : '') + '>' + n + '</option>';
+        }).join('');
+
+        var infoText = total === 0
+          ? 'Mostrando 0 a 0 de 0 registros'
+          : 'Mostrando ' + (startIdx + 1) + ' a ' + endIdx + ' de ' + total + ' registros';
+
+        var pagHtml = '<button class="dt-page-btn" data-page="' + (dt.page - 1) + '"' + (dt.page <= 1 ? ' disabled' : '') + '>Anterior</button>';
+        var pStart = Math.max(1, dt.page - 2);
+        var pEnd = Math.min(totalPages, pStart + 4);
+        if (pEnd - pStart < 4) pStart = Math.max(1, pEnd - 4);
+        for (var p = pStart; p <= pEnd; p++) {
+          pagHtml += '<button class="dt-page-btn ' + (p === dt.page ? 'active' : '') + '" data-page="' + p + '">' + p + '</button>';
+        }
+        pagHtml += '<button class="dt-page-btn" data-page="' + (dt.page + 1) + '"' + (dt.page >= totalPages ? ' disabled' : '') + '>Siguiente</button>';
+
+        container.innerHTML =
+          '<div class="dt-controls">' +
+            '<div>Mostrar <select id="dt-length-select">' + lenOpts + '</select> registros</div>' +
+            '<div>Buscar: <input id="dt-search-input" type="search" value="' + escapeHtml(dt.search) + '" placeholder="Buscar en todo el historial..."></div>' +
+          '</div>' +
+          '<div class="dt-scroll">' +
+            '<table class="dataTable"><thead><tr>' + headHtml + '</tr></thead><tbody>' + bodyHtml + '</tbody></table>' +
+          '</div>' +
+          '<div class="dt-footer">' +
+            '<div>' + infoText + '</div>' +
+            '<div class="dt-pagination">' + pagHtml + '</div>' +
+          '</div>';
+
+        document.getElementById('dt-length-select').addEventListener('change', function(e) {
+          dt.pageLength = parseInt(e.target.value, 10) || 10;
+          dt.page = 1;
+          renderTablaHistorial();
+        });
+
+        var searchInput = document.getElementById('dt-search-input');
+        searchInput.addEventListener('input', function(e) {
+          dt.search = e.target.value;
+          dt.page = 1;
+          renderTablaHistorial();
+        });
+        if (searchFocused) {
+          searchInput.focus();
+          if (caretPos !== null) {
+            try { searchInput.setSelectionRange(caretPos, caretPos); } catch (e) {}
+          }
+        }
+
+        container.querySelectorAll('th[data-sort-col]').forEach(function(th) {
+          th.addEventListener('click', function() {
+            var col = parseInt(th.getAttribute('data-sort-col'), 10);
+            if (dt.sortCol === col) {
+              dt.sortDir = dt.sortDir === 'asc' ? 'desc' : 'asc';
+            } else {
+              dt.sortCol = col;
+              dt.sortDir = 'asc';
+            }
+            renderTablaHistorial();
+          });
+        });
+
+        container.querySelectorAll('button[data-page]').forEach(function(b) {
+          b.addEventListener('click', function() {
+            var targetPage = parseInt(b.getAttribute('data-page'), 10);
+            if (!isNaN(targetPage) && targetPage >= 1 && targetPage <= totalPages) {
+              dt.page = targetPage;
+              renderTablaHistorial();
+            }
+          });
+        });
+      }
+
+      function sortIconClass(col) {
+        if (state.dt.sortCol !== col) return 'fa-sort';
+        return state.dt.sortDir === 'asc' ? 'fa-sort-up' : 'fa-sort-down';
+      }
+
+      // =====================================================================
+      // BINDINGS GLOBALES (LOGIN, MODAL, SIDEBAR)
+      // =====================================================================
+
+      function ejecutarLogin() {
+        var usuario = document.getElementById('txt_usuario').value;
+        var password = document.getElementById('txt_password').value;
+        var btn = document.getElementById('btn_login');
+        var errP = document.getElementById('mensaje_error');
+
+        errP.textContent = '';
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Ingresando...';
+
+        callApi(
+          'login',
+          [usuario, password],
+          function(res) {
+            btn.disabled = false;
+            btn.textContent = 'Ingresar al Sistema';
+            if (res && res.ok) {
+              initSessionState(res, null);
+              enterApp();
+            } else {
+              errP.textContent = (res && res.error) || (res && res.message) || 'Usuario o contraseña incorrectos. Verifique sus datos.';
+            }
+          },
+          function() {
+            btn.disabled = false;
+            btn.textContent = 'Ingresar al Sistema';
+            errP.textContent = 'Error de conexión. Intente nuevamente.';
+          }
+        );
+      }
+
+      document.getElementById('toggle_pwd').addEventListener('click', function() {
+        var input = document.getElementById('txt_password');
+        var icon = this.querySelector('i');
+        if (input.type === 'password') {
+          input.type = 'text';
+          icon.className = 'fa-solid fa-eye-slash';
+        } else {
+          input.type = 'password';
+          icon.className = 'fa-solid fa-eye';
+        }
+      });
+
+      document.getElementById('btn_login').addEventListener('click', ejecutarLogin);
+      document.getElementById('txt_password').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') ejecutarLogin();
+      });
+      document.getElementById('txt_usuario').addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') document.getElementById('txt_password').focus();
+      });
+
+      document.getElementById('btn-sidebar-toggle').addEventListener('click', function() {
+        document.getElementById('main-sidebar').classList.toggle('open');
+        document.getElementById('sidebar-backdrop').classList.toggle('open');
+      });
+      document.getElementById('sidebar-backdrop').addEventListener('click', closeSidebarMobile);
+
+      // Modal buttons
+      document.getElementById('btn_cancelar_edicion').addEventListener('click', function() {
+        closeModal(false);
+      });
+      document.getElementById('modal-edicion').addEventListener('click', function(e) {
+        if (e.target === this) closeModal(false);
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && !document.getElementById('modal-edicion').classList.contains('hidden')) {
+          closeModal(false);
+        }
+      });
+
+      document.getElementById('btn_confirmar_edicion_asp').addEventListener('click', function() {
+        if (state.modalBusy || !state.edicionAsp) return;
+        var nuevoNombre = document.getElementById('modal_nuevo_nombre').value.trim().slice(0, 30);
+        if (nuevoNombre === '') {
+          showToast("Ingrese un nombre válido o use 'Borrar aspirante' para liberar el cupo.", 'warning');
+          return;
+        }
+
+        state.modalBusy = true;
+        var btnSave = document.getElementById('btn_confirmar_edicion_asp');
+        var btnDel = document.getElementById('btn_borrar_asp_dir');
+        var btnCancel = document.getElementById('btn_cancelar_edicion');
+        btnSave.disabled = true;
+        btnDel.disabled = true;
+        btnCancel.disabled = true;
+        btnSave.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
+
+        var payload = {
+          fecha: state.edicionAsp.fecha,
+          predio: state.edicionAsp.predio,
+          turno: state.edicionAsp.turno,
+          escuela: state.edicionAsp.escuela,
+          aspiranteActual: state.edicionAsp.aspiranteActual,
+          slotNro: state.edicionAsp.slotNro,
+          nuevoNombre: nuevoNombre
+        };
+
+        callApi(
+          'editarAspirante',
+          [state.token, payload],
+          function(res) {
+            if (handleAuthError(res)) return;
+            if (res && res.ok) {
+              closeModal(true);
+              showToast(res.message, res.type || 'message');
+              if (res.data) renderPanelDirector(res.data);
+              else cargarDatosDirector();
+            } else {
+              setModalButtonsIdle();
+              showToast((res && res.message) || 'No se pudo actualizar.', (res && res.type) || 'warning');
+            }
+          },
+          function(err) {
+            setModalButtonsIdle();
+            showToast('Error de conexión: ' + (err && err.message ? err.message : err), 'error');
+          }
+        );
+      });
+
+      document.getElementById('btn_borrar_asp_dir').addEventListener('click', function() {
+        if (state.modalBusy || !state.edicionAsp) return;
+
+        state.modalBusy = true;
+        var btnSave = document.getElementById('btn_confirmar_edicion_asp');
+        var btnDel = document.getElementById('btn_borrar_asp_dir');
+        var btnCancel = document.getElementById('btn_cancelar_edicion');
+        btnSave.disabled = true;
+        btnDel.disabled = true;
+        btnCancel.disabled = true;
+        btnDel.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Borrando...';
+
+        var payload = {
+          fecha: state.edicionAsp.fecha,
+          predio: state.edicionAsp.predio,
+          turno: state.edicionAsp.turno,
+          escuela: state.edicionAsp.escuela,
+          aspiranteActual: state.edicionAsp.aspiranteActual,
+          slotNro: state.edicionAsp.slotNro
+        };
+
+        callApi(
+          'borrarAspirante',
+          [state.token, payload],
+          function(res) {
+            if (handleAuthError(res)) return;
+            if (res && res.ok) {
+              closeModal(true);
+              showToast(res.message, res.type || 'message');
+              if (res.data) renderPanelDirector(res.data);
+              else cargarDatosDirector();
+            } else {
+              setModalButtonsIdle();
+              showToast((res && res.message) || 'No se pudo borrar.', (res && res.type) || 'warning');
+            }
+          },
+          function(err) {
+            setModalButtonsIdle();
+            showToast('Error de conexión: ' + (err && err.message ? err.message : err), 'error');
+          }
+        );
+      });
+
+      // =====================================================================
+      // ARRANQUE (INTENTA RESTAURAR SESIÓN DE LA PESTAÑA)
+      // =====================================================================
+
+      var saved = loadSessionStorage();
+      if (saved && saved.token) {
+        callApi(
+          'validarSesion',
+          [saved.token],
+          function(res) {
+            if (res && res.ok) {
+              initSessionState(res, saved.pestanaActiva);
+              enterApp();
+            } else {
+              resetToLogin();
+            }
+          },
+          function() {
+            resetToLogin();
+          }
+        );
+      } else {
+        resetToLogin();
+      }
+    })();
+  </script>
+</body>
+</html>
