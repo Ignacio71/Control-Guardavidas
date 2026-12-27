@@ -1,3 +1,16 @@
+const CACHE_NAME = 'guardavidas-aspirantes-v3';
+const PRECACHE_URLS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png'
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await Promise.allSettled(PRECACHE_URLS.map(url => cache.add(url)));
     self.skipWaiting();
   })());
 });
@@ -23,7 +36,6 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first para HTML/navegacion para recibir rapido nuevas versiones de GitHub
   if (req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/')) {
     event.respondWith((async () => {
       try {
@@ -42,7 +54,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Cache-first con actualizacion silenciosa para manifest e iconos
   event.respondWith((async () => {
     const cached = await caches.match(req);
     const fetchPromise = fetch(req).then(async net => {
