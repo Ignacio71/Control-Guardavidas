@@ -716,11 +716,14 @@
         .replace(/\s+/g, ' ').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     }
 
-    function escapeHtml(str) {
-      return String(str === null || str === undefined ? '' : str)
-        .replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>')
-        .replace(/"/g, '"').replace(/'/g, ''');
-    }
+function escapeHtml(str) {
+  return String(str === null || str === undefined ? '' : str)
+    .replace(/&/g, '&')
+    .replace(/</g, '<')
+    .replace(/>/g, '>')
+    .replace(/"/g, '"')
+    .replace(/'/g, ''');
+}
 
     function toast(msg, type = 'ok', ms = 4000) {
       const el = $('toast');
