@@ -9,9 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
   <script>
-    // Limpieza automática del viejo Service Worker (sw.js) y caché PWA
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function(regs) {
         regs.forEach(function(r) { r.unregister(); });
@@ -23,7 +21,6 @@
       }).catch(function() {});
     }
   </script>
-
   <style>
     :root {
       --navy: #0f172a;
@@ -40,273 +37,61 @@
       --amber: #f59e0b;
       --red: #ef4444;
     }
-
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-    }
-
-    /* ---------- LOGIN ---------- */
-    .login-wrap {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .login-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--card);
-      padding: 38px 34px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
-    }
-    .login-logo {
-      width: 70px;
-      height: 70px;
-      border-radius: 50%;
-      background: #f0f9ff;
-      color: var(--blue);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 30px;
-      margin: 0 auto 14px auto;
-    }
-    .login-card h1 {
-      margin: 0 0 6px 0;
-      font-size: 22px;
-      font-weight: 700;
-      text-align: center;
-    }
-    .login-card .subtitle {
-      margin: 0 0 26px 0;
-      font-size: 13px;
-      color: var(--muted);
-      text-align: center;
-    }
+    body { margin: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .login-card { width: 100%; max-width: 420px; background: var(--card); padding: 38px 34px; border-radius: 20px; border: 1px solid var(--border); box-shadow: 0 20px 25px -5px rgba(15,23,42,0.08), 0 8px 10px -6px rgba(15,23,42,0.04); }
+    .login-logo { width: 70px; height: 70px; border-radius: 50%; background: #f0f9ff; color: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 30px; margin: 0 auto 14px auto; }
+    .login-card h1 { margin: 0 0 6px 0; font-size: 22px; font-weight: 700; text-align: center; }
+    .login-card .subtitle { margin: 0 0 26px 0; font-size: 13px; color: var(--muted); text-align: center; }
     .pwd-wrap { position: relative; }
-    .pwd-toggle {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      color: var(--muted);
-      cursor: pointer;
-      padding: 6px;
-      font-size: 15px;
-    }
-    .login-error {
-      color: var(--red);
-      font-size: 13px;
-      font-weight: 500;
-      text-align: center;
-      margin-top: 14px;
-      min-height: 18px;
-    }
-
-    /* ---------- LAYOUT APP ---------- */
+    .pwd-toggle { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--muted); cursor: pointer; padding: 6px; font-size: 15px; }
+    .login-error { color: var(--red); font-size: 13px; font-weight: 500; text-align: center; margin-top: 14px; min-height: 18px; }
     .app-shell { display: flex; min-height: 100vh; }
-
-    .sidebar {
-      width: 245px;
-      background: var(--navy);
-      color: #fff;
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-      transition: transform 0.2s ease;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 18px 20px;
-      border-bottom: 1px solid var(--navy-2);
-      font-weight: 700;
-      font-size: 16px;
-    }
+    .sidebar { width: 245px; background: var(--navy); color: #fff; display: flex; flex-direction: column; flex-shrink: 0; transition: transform 0.2s ease; }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 18px 20px; border-bottom: 1px solid var(--navy-2); font-weight: 700; font-size: 16px; }
     .brand i { color: var(--accent); font-size: 18px; }
-    .user-pill {
-      margin: 14px 14px 6px 14px;
-      padding: 10px 12px;
-      background: var(--navy-2);
-      border-radius: 10px;
-      font-size: 12px;
-      color: #cbd5e1;
-    }
+    .user-pill { margin: 14px 14px 6px 14px; padding: 10px 12px; background: var(--navy-2); border-radius: 10px; font-size: 12px; color: #cbd5e1; }
     .user-pill strong { display: block; color: #fff; font-size: 13px; margin-bottom: 2px; }
     .nav-list { padding: 8px 10px; flex: 1; }
-    .nav-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: transparent;
-      border: none;
-      border-left: 3px solid transparent;
-      color: #94a3b8;
-      padding: 11px 14px;
-      margin-bottom: 4px;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      text-align: left;
-      transition: all 0.15s;
-      font-family: inherit;
-    }
-    .nav-btn:hover, .nav-btn.active {
-      color: #fff;
-      background: var(--navy-2);
-      border-left-color: var(--accent);
-    }
-    .sidebar-foot {
-      padding: 14px;
-      border-top: 1px solid var(--navy-2);
-    }
-
-    .main-area {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .topbar {
-      background: var(--navy);
-      color: #fff;
-      padding: 12px 18px;
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid var(--navy-2);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
+    .nav-btn { width: 100%; display: flex; align-items: center; gap: 10px; background: transparent; border: none; border-left: 3px solid transparent; color: #94a3b8; padding: 11px 14px; margin-bottom: 4px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; text-align: left; transition: all 0.15s; font-family: inherit; }
+    .nav-btn:hover, .nav-btn.active { color: #fff; background: var(--navy-2); border-left-color: var(--accent); }
+    .sidebar-foot { padding: 14px; border-top: 1px solid var(--navy-2); }
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { background: var(--navy); color: #fff; padding: 12px 18px; display: none; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--navy-2); position: sticky; top: 0; z-index: 40; }
     .topbar-left { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; }
-    .hamburger {
-      background: none;
-      border: none;
-      color: #fff;
-      font-size: 19px;
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-    .sidebar-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      z-index: 45;
-    }
+    .hamburger { background: none; border: none; color: #fff; font-size: 19px; cursor: pointer; padding: 4px 6px; }
+    .sidebar-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 45; }
     .content { padding: 22px; max-width: 1180px; width: 100%; margin: 0 auto; }
-
     @media (max-width: 860px) {
       .topbar { display: flex; }
-      .sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        bottom: 0;
-        z-index: 50;
-        transform: translateX(-100%);
-      }
+      .sidebar { position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0); }
       .sidebar-overlay.open { display: block; }
       .content { padding: 14px; }
     }
-
-    /* ---------- CARDS ---------- */
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
-      margin-bottom: 20px;
-      overflow: hidden;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; box-shadow: 0 4px 20px -2px rgba(15,23,42,0.05); margin-bottom: 20px; overflow: hidden; }
     .card-primary { border-top: 4px solid var(--navy); }
     .card-warning { border-top: 4px solid var(--amber); }
     .card-info    { border-top: 4px solid var(--blue); }
     .card-success { border-top: 4px solid var(--green); }
     .card-danger  { border-top: 4px solid var(--red); }
-
-    .card-header {
-      padding: 15px 20px;
-      border-bottom: 1px solid #f1f5f9;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .card-header { padding: 15px 20px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .card-title { font-size: 16px; font-weight: 700; margin: 0; }
     .card-body { padding: 18px 20px; }
     .helper { margin: 0 0 14px 0; font-size: 13px; color: var(--muted); }
-
-    /* ---------- FORM ---------- */
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
     .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-    @media (max-width: 780px) {
-      .grid-3 { grid-template-columns: 1fr; }
-      .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-
+    @media (max-width: 780px) { .grid-3 { grid-template-columns: 1fr; } .grid-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .field { margin-bottom: 14px; }
     .field:last-child { margin-bottom: 0; }
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 6px;
+    label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    input[type="text"], input[type="password"], input[type="date"], input[type="number"], input[type="search"], select {
+      width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid var(--input-border);
+      font-size: 14px; font-family: inherit; background: #fff; color: var(--text); outline: none; transition: border-color 0.15s, box-shadow 0.15s;
     }
-    input[type="text"],
-    input[type="password"],
-    input[type="date"],
-    input[type="number"],
-    input[type="search"],
-    select {
-      width: 100%;
-      padding: 10px 13px;
-      border-radius: 10px;
-      border: 1px solid var(--input-border);
-      font-size: 14px;
-      font-family: inherit;
-      background: #fff;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    input:focus, select:focus {
-      border-color: var(--blue);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
-    }
-
-    /* ---------- BUTTONS ---------- */
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      border: none;
-      border-radius: 10px;
-      padding: 10px 18px;
-      font-size: 14px;
-      font-weight: 600;
-      font-family: inherit;
-      cursor: pointer;
-      transition: transform 0.12s, box-shadow 0.12s, opacity 0.15s;
-    }
+    input:focus, select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(2,132,199,0.15); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: none; border-radius: 10px; padding: 10px 18px; font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; transition: transform 0.12s, box-shadow 0.12s, opacity 0.15s; }
     .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
     .btn:disabled { opacity: 0.65; cursor: not-allowed; }
     .btn-block { width: 100%; }
@@ -315,25 +100,9 @@
     .btn-success { background: var(--green); color: #fff; }
     .btn-danger  { background: var(--red); color: #fff; }
     .btn-info    { background: var(--blue); color: #fff; }
-    .btn-outline {
-      background: #fff;
-      color: var(--text);
-      border: 1px solid var(--input-border);
-    }
-    .btn-outline:hover:not(:disabled) {
-      background: #e0f2fe;
-      border-color: var(--blue);
-      color: var(--blue);
-    }
-
-    /* ---------- BANNERS ---------- */
-    .banner {
-      padding: 14px 16px;
-      border-radius: 12px;
-      border-left: 5px solid;
-      margin-bottom: 18px;
-      font-size: 13px;
-    }
+    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--input-border); }
+    .btn-outline:hover:not(:disabled) { background: #e0f2fe; border-color: var(--blue); color: var(--blue); }
+    .banner { padding: 14px 16px; border-radius: 12px; border-left: 5px solid; margin-bottom: 18px; font-size: 13px; }
     .banner h4 { margin: 0 0 4px 0; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 7px; }
     .banner p { margin: 0; line-height: 1.45; }
     .banner-slate { background: #f1f5f9; border-color: #64748b; color: #334155; }
@@ -341,214 +110,60 @@
     .banner-green { background: #ecfdf5; border-color: var(--green); color: #065f46; }
     .banner-red   { background: #fef2f2; border-color: var(--red); color: #991b1b; }
     .banner-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .chip {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: rgba(255,255,255,0.75);
-      border: 1px solid rgba(0,0,0,0.08);
-    }
-
-    /* ---------- DIRECTOR ITEMS ---------- */
-    .asp-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
+    .chip { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,0.75); border: 1px solid rgba(0,0,0,0.08); }
+    .asp-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; flex-wrap: wrap; }
     .asp-lock { font-size: 12px; color: var(--muted); font-weight: 500; }
-    .slot-row {
-      display: grid;
-      grid-template-columns: 125px 1fr;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-    @media (max-width: 560px) {
-      .slot-row { grid-template-columns: 1fr; gap: 4px; }
-    }
-
-    /* ---------- CONTROL ROWS ---------- */
-    .ctrl-row {
-      display: grid;
-      grid-template-columns: minmax(180px, 1.4fr) minmax(175px, 1fr) minmax(160px, 1.1fr);
-      gap: 10px;
-      align-items: center;
-      padding: 12px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #f8fafc;
-      margin-bottom: 10px;
-    }
-    .ctrl-row-edit {
-      grid-template-columns: minmax(180px, 1.3fr) minmax(165px, 0.95fr) minmax(150px, 1fr) auto;
-    }
+    .slot-row { display: grid; grid-template-columns: 125px 1fr; align-items: center; gap: 10px; margin-bottom: 10px; }
+    @media (max-width: 560px) { .slot-row { grid-template-columns: 1fr; gap: 4px; } }
+    .ctrl-row { display: grid; grid-template-columns: minmax(180px, 1.4fr) minmax(175px, 1fr) minmax(160px, 1.1fr); gap: 10px; align-items: center; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: #f8fafc; margin-bottom: 10px; }
+    .ctrl-row-edit { grid-template-columns: minmax(180px, 1.3fr) minmax(165px, 0.95fr) minmax(150px, 1fr) auto; }
     .ctrl-meta { font-size: 11.5px; color: var(--muted); margin-top: 3px; }
-    @media (max-width: 820px) {
-      .ctrl-row, .ctrl-row-edit { grid-template-columns: 1fr; }
-    }
-
-    .badge-estado {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      margin-top: 4px;
-    }
+    @media (max-width: 820px) { .ctrl-row, .ctrl-row-edit { grid-template-columns: 1fr; } }
+    .badge-estado { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-top: 4px; }
     .badge-presente   { background: #d1fae5; color: #065f46; }
     .badge-sin-aviso  { background: #ffedd5; color: #9a3412; }
     .badge-justif     { background: #fef3c7; color: #92400e; }
     .badge-desaprob   { background: #fee2e2; color: #991b1b; }
     .badge-pendiente  { background: #e0f2fe; color: #075985; }
     .badge-otro       { background: #e2e8f0; color: #334155; }
-
-    /* ---------- TABLA HISTORIAL ---------- */
-    .table-tools {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
+    .table-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .search-box { max-width: 310px; width: 100%; }
     .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 680px; }
-    thead th {
-      background: var(--navy);
-      color: #fff;
-      text-align: left;
-      padding: 11px 13px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-    tbody td { padding: 10px 13px; border-bottom: 1px solid rgba(15, 23, 42, 0.06); }
+    thead th { background: var(--navy); color: #fff; text-align: left; padding: 11px 13px; font-weight: 600; white-space: nowrap; }
+    tbody td { padding: 10px 13px; border-bottom: 1px solid rgba(15,23,42,0.06); }
     tr.row-presente  { background: #d1fae5; }
     tr.row-sin-aviso { background: #ffedd5; }
     tr.row-justif    { background: #fef3c7; }
     tr.row-desaprob  { background: #fee2e2; }
     tr.row-pendiente { background: #e0f2fe; }
-    .pager {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 12px;
-      font-size: 13px;
-      color: var(--muted);
-      flex-wrap: wrap;
-    }
-
-    /* ---------- MODAL ---------- */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.5);
-      z-index: 90;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
+    .pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); z-index: 90; align-items: center; justify-content: center; padding: 16px; }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 470px;
-      background: #fff;
-      border-radius: 16px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-      overflow: hidden;
-    }
-    .modal-head {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      font-weight: 700;
-      font-size: 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    .modal { width: 100%; max-width: 470px; background: #fff; border-radius: 16px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); overflow: hidden; }
+    .modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border); font-weight: 700; font-size: 16px; display: flex; justify-content: space-between; align-items: center; }
     .modal-close { background: none; border: none; font-size: 18px; color: var(--muted); cursor: pointer; }
     .modal-body { padding: 18px 20px; }
-    .modal-foot {
-      padding: 14px 20px;
-      background: #f8fafc;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .confirm-delete-box {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 10px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #991b1b;
-      font-size: 13px;
-      display: none;
-    }
+    .modal-foot { padding: 14px 20px; background: #f8fafc; border-top: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .confirm-delete-box { margin-top: 12px; padding: 12px; border-radius: 10px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-size: 13px; display: none; }
     .confirm-delete-box.open { display: block; }
-
-    /* ---------- TOAST ---------- */
-    .toast-container {
-      position: fixed;
-      bottom: 20px;
-      right: 20px;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-width: 340px;
-    }
-    .toast {
-      padding: 12px 16px;
-      border-radius: 12px;
-      color: #fff;
-      font-size: 13.5px;
-      font-weight: 500;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      animation: fadeUp 0.2s ease;
-    }
+    .toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 100; display: flex; flex-direction: column; gap: 8px; max-width: 340px; }
+    .toast { padding: 12px 16px; border-radius: 12px; color: #fff; font-size: 13.5px; font-weight: 500; box-shadow: 0 10px 25px rgba(0,0,0,0.18); display: flex; align-items: center; gap: 9px; animation: fadeUp 0.2s ease; }
     .toast-ok   { background: #059669; }
     .toast-warn { background: #d97706; }
     .toast-err  { background: #dc2626; }
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .loading-box {
-      padding: 26px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 14px;
-    }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .loading-box { padding: 26px; text-align: center; color: var(--muted); font-size: 14px; }
     .hidden { display: none !important; }
   </style>
 </head>
 <body>
 
-  <!-- ==================== LOGIN ==================== -->
   <div id="view-login" class="login-wrap">
     <div class="login-card">
       <div class="login-logo"><i class="fa-solid fa-shield-halved"></i></div>
       <h1>Gestión de Guardavidas</h1>
       <p class="subtitle">Plataforma Operativa Aspirantes</p>
-
       <div class="field">
         <label for="txt_usuario">Usuario:</label>
         <input id="txt_usuario" type="text" autocomplete="username" placeholder="Ingresá tu usuario" />
@@ -562,7 +177,6 @@
           </button>
         </div>
       </div>
-
       <button id="btn_login" type="button" class="btn btn-primary btn-block" style="margin-top:8px; padding:12px;">
         Ingresar al Sistema
       </button>
@@ -570,7 +184,6 @@
     </div>
   </div>
 
-  <!-- ==================== APP ==================== -->
   <div id="view-app" class="app-shell hidden">
     <div id="sidebar-overlay" class="sidebar-overlay"></div>
     <aside id="sidebar" class="sidebar">
@@ -602,27 +215,15 @@
       </header>
 
       <main class="content">
-        <!-- JEFE: DEFINIR CRONOGRAMA -->
         <section id="tab-cronograma" class="hidden">
           <div class="card card-primary">
-            <div class="card-header">
-              <h2 class="card-title">1. Configurar Jornada, Predio y Turno</h2>
-            </div>
+            <div class="card-header"><h2 class="card-title">1. Configurar Jornada, Predio y Turno</h2></div>
             <div class="card-body">
               <p class="helper">Varíen entre Fecha, Predio y Turno para la asignación de aspirantes en los predios.</p>
               <div class="grid-3">
-                <div class="field">
-                  <label for="fecha_jefe">Fecha de Guardia:</label>
-                  <input id="fecha_jefe" type="date" />
-                </div>
-                <div class="field">
-                  <label for="predio_jefe">Predio:</label>
-                  <select id="predio_jefe"></select>
-                </div>
-                <div class="field">
-                  <label for="turno_jefe">Turno de Guardia:</label>
-                  <select id="turno_jefe"></select>
-                </div>
+                <div class="field"><label for="fecha_jefe">Fecha de Guardia:</label><input id="fecha_jefe" type="date" /></div>
+                <div class="field"><label for="predio_jefe">Predio:</label><select id="predio_jefe"></select></div>
+                <div class="field"><label for="turno_jefe">Turno de Guardia:</label><select id="turno_jefe"></select></div>
               </div>
             </div>
           </div>
@@ -635,26 +236,11 @@
             <div class="card-body">
               <p class="helper">Definir cuántos aspirantes de cada escuela se requieren.</p>
               <div class="grid-5">
-                <div class="field">
-                  <label for="cupo_0">Cruz Roja:</label>
-                  <input id="cupo_0" type="number" min="0" value="0" />
-                </div>
-                <div class="field">
-                  <label for="cupo_1">EPI:</label>
-                  <input id="cupo_1" type="number" min="0" value="0" />
-                </div>
-                <div class="field">
-                  <label for="cupo_2">San Martín:</label>
-                  <input id="cupo_2" type="number" min="0" value="0" />
-                </div>
-                <div class="field">
-                  <label for="cupo_3">YMCA:</label>
-                  <input id="cupo_3" type="number" min="0" value="0" />
-                </div>
-                <div class="field">
-                  <label for="cupo_4">IAD:</label>
-                  <input id="cupo_4" type="number" min="0" value="0" />
-                </div>
+                <div class="field"><label for="cupo_0">Cruz Roja:</label><input id="cupo_0" type="number" min="0" value="0" /></div>
+                <div class="field"><label for="cupo_1">EPI:</label><input id="cupo_1" type="number" min="0" value="0" /></div>
+                <div class="field"><label for="cupo_2">San Martín:</label><input id="cupo_2" type="number" min="0" value="0" /></div>
+                <div class="field"><label for="cupo_3">YMCA:</label><input id="cupo_3" type="number" min="0" value="0" /></div>
+                <div class="field"><label for="cupo_4">IAD:</label><input id="cupo_4" type="number" min="0" value="0" /></div>
               </div>
               <div style="margin-top:16px;">
                 <button id="btn_guardar_cronograma" type="button" class="btn btn-success">
@@ -665,7 +251,6 @@
           </div>
         </section>
 
-        <!-- CONTROL (LEO / DAVID / AYELÉN) -->
         <section id="tab-control" class="hidden">
           <div class="card card-primary">
             <div class="card-header">
@@ -677,18 +262,9 @@
             <div class="card-body">
               <p class="helper">Varíen entre Fecha, Predio y Turno para verificar la asistencia de los aspirantes en los predios.</p>
               <div class="grid-3">
-                <div class="field">
-                  <label for="fecha_audit">Fecha:</label>
-                  <input id="fecha_audit" type="date" />
-                </div>
-                <div class="field">
-                  <label for="predio_audit">Predio:</label>
-                  <select id="predio_audit"></select>
-                </div>
-                <div class="field">
-                  <label for="turno_audit">Turno:</label>
-                  <select id="turno_audit"></select>
-                </div>
+                <div class="field"><label for="fecha_audit">Fecha:</label><input id="fecha_audit" type="date" /></div>
+                <div class="field"><label for="predio_audit">Predio:</label><select id="predio_audit"></select></div>
+                <div class="field"><label for="turno_audit">Turno:</label><select id="turno_audit"></select></div>
               </div>
             </div>
           </div>
@@ -736,7 +312,6 @@
           </div>
         </section>
 
-        <!-- DIRECTOR -->
         <section id="tab-director" class="hidden">
           <div class="card card-info">
             <div class="card-header">
@@ -747,22 +322,12 @@
             </div>
             <div class="card-body">
               <div class="grid-3">
-                <div class="field">
-                  <label for="fecha_dir">Fecha de Guardia:</label>
-                  <input id="fecha_dir" type="date" />
-                </div>
-                <div class="field">
-                  <label for="predio_dir">Predio:</label>
-                  <select id="predio_dir"></select>
-                </div>
-                <div class="field">
-                  <label for="turno_dir">Turno:</label>
-                  <select id="turno_dir"></select>
-                </div>
+                <div class="field"><label for="fecha_dir">Fecha de Guardia:</label><input id="fecha_dir" type="date" /></div>
+                <div class="field"><label for="predio_dir">Predio:</label><select id="predio_dir"></select></div>
+                <div class="field"><label for="turno_dir">Turno:</label><select id="turno_dir"></select></div>
               </div>
             </div>
           </div>
-
           <div id="dir_banner_global"></div>
           <div id="dir_panel_cupos"></div>
         </section>
@@ -770,7 +335,6 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL EDICIÓN DIRECTOR ==================== -->
   <div id="modal_edit_asp" class="modal-backdrop">
     <div class="modal" role="dialog" aria-modal="true">
       <div class="modal-head">
@@ -808,23 +372,20 @@
     </div>
   </div>
 
-  <!-- TOASTS -->
   <div id="toasts" class="toast-container"></div>
 
   <script>
-    /* ============================== CONFIGURACIÓN ============================== */
-    // REEMPLAZÁ esta línea por la URL /exec de tu aplicación web de Apps Script:
-    const API_URL = 'https://script.google.com/macros/s/AKfycbwytYkUmbbmRKQ33fwof0V90-RzjB7xaZb1cKsHYSebnyRih8p7Lpy-NHkrnIF4Q5lY/exec';
+    // REEMPLAZÁ PEGA_AQUI_TU_URL_EXEC por tu URL /exec de Apps Script (dejá las comillas simples):
+    var API_URL = 'https://script.google.com/macros/s/AKfycbwytYkUmbbmRKQ33fwof0V90-RzjB7xaZb1cKsHYSebnyRih8p7Lpy-NHkrnIF4Q5lY/exec';
 
-    const PREDIOS = ['La Florida', 'Rambla Catalunya', 'Piletas del Parque Alem'];
-    const TURNOS = ['Turno mañana', 'Turno tarde'];
-    const ESCUELAS = ['Cruz Roja', 'EPI', 'San Martín', 'YMCA', 'IAD'];
-    const ESTADOS_CONTROL = ['Presente', 'Ausente - Sin Aviso', 'Ausente - Justificado', 'Desaprobado'];
-    const PAGE_SIZE = 10;
-    const STORAGE_KEY = 'guardavidas_session_v1';
+    var PREDIOS = ['La Florida', 'Rambla Catalunya', 'Piletas del Parque Alem'];
+    var TURNOS = ['Turno mañana', 'Turno tarde'];
+    var ESCUELAS = ['Cruz Roja', 'EPI', 'San Martín', 'YMCA', 'IAD'];
+    var ESTADOS_CONTROL = ['Presente', 'Ausente - Sin Aviso', 'Ausente - Justificado', 'Desaprobado'];
+    var PAGE_SIZE = 10;
+    var STORAGE_KEY = 'guardavidas_session_v1';
 
-    /* ============================== ESTADO ============================== */
-    const state = {
+    var state = {
       token: null,
       user: null,
       tab: null,
@@ -839,8 +400,9 @@
       histPage: 1
     };
 
-    /* ============================== UTILIDADES ============================== */
-    function $(id) { return document.getElementById(id); }
+    function $(id) {
+      return document.getElementById(id);
+    }
 
     function esc(str) {
       return String(str == null ? '' : str)
@@ -852,31 +414,42 @@
     }
 
     function getHoyArgISO() {
-      const parts = new Intl.DateTimeFormat('en-US', {
+      var parts = new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/Argentina/Buenos_Aires',
         year: 'numeric',
         month: '2-digit',
         day: '2-digit'
       }).formatToParts(new Date());
-      const y = parts.find(p => p.type === 'year').value;
-      const m = parts.find(p => p.type === 'month').value;
-      const d = parts.find(p => p.type === 'day').value;
-      return `${y}-${m}-${d}`;
+      var y = '';
+      var m = '';
+      var d = '';
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].type === 'year') y = parts[i].value;
+        if (parts[i].type === 'month') m = parts[i].value;
+        if (parts[i].type === 'day') d = parts[i].value;
+      }
+      return y + '-' + m + '-' + d;
     }
 
     function isoToDMY(iso) {
       if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
-      const [y, m, d] = iso.split('-');
-      return `${d}/${m}/${y}`;
+      var p = iso.split('-');
+      return p[2] + '/' + p[1] + '/' + p[0];
     }
 
-    function toast(msg, type = 'ok') {
-      const el = document.createElement('div');
-      el.className = 'toast ' + (type === 'err' ? 'toast-err' : type === 'warn' ? 'toast-warn' : 'toast-ok');
-      const icon = type === 'err' ? 'fa-circle-xmark' : type === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-check';
-      el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${esc(msg)}</span>`;
+    function toast(msg, type) {
+      var t = type || 'ok';
+      var el = document.createElement('div');
+      el.className = 'toast ' + (t === 'err' ? 'toast-err' : t === 'warn' ? 'toast-warn' : 'toast-ok');
+      var icon = t === 'err' ? 'fa-circle-xmark' : t === 'warn' ? 'fa-triangle-exclamation' : 'fa-circle-check';
+      var iEl = document.createElement('i');
+      iEl.className = 'fa-solid ' + icon;
+      var span = document.createElement('span');
+      span.textContent = String(msg == null ? '' : msg);
+      el.appendChild(iEl);
+      el.appendChild(span);
       $('toasts').appendChild(el);
-      setTimeout(() => { el.remove(); }, 4000);
+      setTimeout(function() { el.remove(); }, 4000);
     }
 
     function estadoInfo(est) {
@@ -889,34 +462,38 @@
     }
 
     function fillSelect(sel, options) {
-      sel.innerHTML = options.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+      sel.innerHTML = options.map(function(o) {
+        return '<option value="' + esc(o) + '">' + esc(o) + '</option>';
+      }).join('');
     }
 
-    async function api(action, payload = {}) {
-      if (!API_URL || API_URL.includes('PEGA_AQUI')) {
+    async function api(action, payload) {
+      if (!API_URL || API_URL.indexOf('PEGA_AQUI') !== -1 || API_URL.indexOf('/exec') === -1) {
         throw new Error('Falta configurar API_URL en index.html con tu URL /exec de Apps Script.');
       }
-      const res = await fetch(API_URL, {
+      var bodyObj = Object.assign({ action: action, token: state.token }, payload || {});
+      var res = await fetch(API_URL, {
         method: 'POST',
+        credentials: 'omit',
+        redirect: 'follow',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(Object.assign({ action, token: state.token }, payload))
+        body: JSON.stringify(bodyObj)
       });
       if (!res.ok) {
         throw new Error('Error de red al conectar con el servidor (' + res.status + ').');
       }
-      const data = await res.json();
+      var data = await res.json();
       if (data && data.authError) {
         clearSession(data.error || 'Tu sesión expiró.');
       }
       return data;
     }
 
-    /* ============================== SESIÓN Y NAVEGACIÓN ============================== */
     function saveSession(token, user) {
       state.token = token;
       state.user = user;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ token, user }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ token: token, user: user }));
       } catch (e) {}
     }
 
@@ -934,13 +511,13 @@
       $('view-login').classList.add('hidden');
       $('view-app').classList.remove('hidden');
 
-      const u = state.user;
+      var u = state.user;
       $('sidebar_user_name').textContent = u.usuario;
-      const rolLabel = u.rol === 'jefe' ? 'Jefe de Guardavidas' : u.rol === 'control' ? 'Control de Campo' : 'Director - ' + u.escuela;
+      var rolLabel = u.rol === 'jefe' ? 'Jefe de Guardavidas' : u.rol === 'control' ? 'Control de Campo' : 'Director - ' + u.escuela;
       $('sidebar_user_role').textContent = rolLabel;
       $('topbar_role').textContent = u.usuario;
 
-      const fechaDefault = hoyISO || getHoyArgISO();
+      var fechaDefault = hoyISO || getHoyArgISO();
 
       fillSelect($('predio_jefe'), PREDIOS);
       fillSelect($('turno_jefe'), TURNOS);
@@ -950,37 +527,35 @@
       fillSelect($('turno_audit'), TURNOS);
       $('fecha_audit').value = fechaDefault;
 
-      const prediosDir = u.escuela === 'IAD' ? ['Rambla Catalunya'] : PREDIOS;
+      var prediosDir = u.escuela === 'IAD' ? ['Rambla Catalunya'] : PREDIOS;
       fillSelect($('predio_dir'), prediosDir);
       fillSelect($('turno_dir'), TURNOS);
       $('fecha_dir').value = fechaDefault;
       $('dir_title').textContent = 'Cronograma - ' + u.escuela;
 
-      const nav = $('sidebar_nav');
+      var nav = $('sidebar_nav');
       if (u.rol === 'jefe') {
-        nav.innerHTML = `
-          <button type="button" class="nav-btn" data-tab="cronograma"><i class="fa-solid fa-calendar-plus"></i> Definir Cronograma</button>
-          <button type="button" class="nav-btn" data-tab="control"><i class="fa-solid fa-clipboard-check"></i> Control</button>
-        `;
+        nav.innerHTML =
+          '<button type="button" class="nav-btn" data-tab="cronograma"><i class="fa-solid fa-calendar-plus"></i> Definir Cronograma</button>' +
+          '<button type="button" class="nav-btn" data-tab="control"><i class="fa-solid fa-clipboard-check"></i> Control</button>';
         switchTab('cronograma');
       } else if (u.rol === 'control') {
-        nav.innerHTML = `
-          <button type="button" class="nav-btn" data-tab="control"><i class="fa-solid fa-clipboard-check"></i> Control</button>
-        `;
+        nav.innerHTML =
+          '<button type="button" class="nav-btn" data-tab="control"><i class="fa-solid fa-clipboard-check"></i> Control</button>';
         switchTab('control');
       } else {
-        nav.innerHTML = `
-          <button type="button" class="nav-btn" data-tab="director"><i class="fa-solid fa-clipboard-user"></i> Nómina - ${esc(u.escuela)}</button>
-        `;
+        nav.innerHTML =
+          '<button type="button" class="nav-btn" data-tab="director"><i class="fa-solid fa-clipboard-user"></i> Nómina - ' + esc(u.escuela) + '</button>';
         switchTab('director');
       }
 
-      nav.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          switchTab(btn.dataset.tab);
+      var btns = nav.querySelectorAll('.nav-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener('click', function() {
+          switchTab(this.getAttribute('data-tab'));
           closeSidebar();
         });
-      });
+      }
     }
 
     function switchTab(tab) {
@@ -988,9 +563,11 @@
       $('tab-cronograma').classList.toggle('hidden', tab !== 'cronograma');
       $('tab-control').classList.toggle('hidden', tab !== 'control');
       $('tab-director').classList.toggle('hidden', tab !== 'director');
-      $('sidebar_nav').querySelectorAll('.nav-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tab);
-      });
+
+      var btns = $('sidebar_nav').querySelectorAll('.nav-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('active', btns[i].getAttribute('data-tab') === tab);
+      }
 
       if (tab === 'cronograma') loadCronogramaSlot();
       if (tab === 'control') loadControlData();
@@ -1001,15 +578,15 @@
       $('sidebar').classList.add('open');
       $('sidebar-overlay').classList.add('open');
     }
+
     function closeSidebar() {
       $('sidebar').classList.remove('open');
       $('sidebar-overlay').classList.remove('open');
     }
 
-    /* ============================== LOGIN / LOGOUT ============================== */
     async function doLogin() {
-      const usuario = $('txt_usuario').value.trim();
-      const password = $('txt_password').value.trim();
+      var usuario = $('txt_usuario').value.trim();
+      var password = $('txt_password').value.trim();
       $('login_error').textContent = '';
 
       if (!usuario || !password) {
@@ -1017,11 +594,11 @@
         return;
       }
 
-      const btn = $('btn_login');
+      var btn = $('btn_login');
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Ingresando...';
       try {
-        const res = await api('login', { usuario, password });
+        var res = await api('login', { usuario: usuario, password: password });
         if (!res.ok) {
           $('login_error').textContent = res.error || 'Usuario o contraseña incorrectos.';
           return;
@@ -1029,32 +606,32 @@
         saveSession(res.token, res.user);
         setupApp(res.hoyArgISO);
       } catch (err) {
-        $('login_error').textContent = err.message;
+        $('login_error').textContent = err && err.message ? err.message : String(err);
       } finally {
         btn.disabled = false;
         btn.innerHTML = 'Ingresar al Sistema';
       }
     }
 
-    /* ============================== JEFE: CRONOGRAMA ============================== */
     async function loadCronogramaSlot() {
-      const rid = ++state.reqCrono;
-      const fechaDMY = isoToDMY($('fecha_jefe').value);
-      const predio = $('predio_jefe').value;
-      const turno = $('turno_jefe').value;
+      var rid = ++state.reqCrono;
+      var fechaDMY = isoToDMY($('fecha_jefe').value);
+      var predio = $('predio_jefe').value;
+      var turno = $('turno_jefe').value;
       if (!fechaDMY) return;
 
       $('crono_status_tag').textContent = 'Verificando...';
       try {
-        const res = await api('getCronogramaSlot', { fechaDMY, predio, turno });
-        if (rid !== state.reqCrono) return;
+        var res = await api('getCronogramaSlot', { fechaDMY: fechaDMY, predio: predio, turno: turno });
+        if (rid !== state.reqCrono || res.authError) return;
         if (!res.ok) {
           $('crono_status_tag').textContent = '';
           return;
         }
-        ESCUELAS.forEach((escName, i) => {
+        for (var i = 0; i < ESCUELAS.length; i++) {
+          var escName = ESCUELAS[i];
           $('cupo_' + i).value = res.cupos[escName] != null ? res.cupos[escName] : 0;
-        });
+        }
         $('crono_status_tag').textContent = res.existe
           ? 'Ya publicado — al guardar se actualizarán estos cupos'
           : 'Sin publicar todavía para este turno';
@@ -1064,19 +641,20 @@
     }
 
     async function guardarCronograma() {
-      const fechaDMY = isoToDMY($('fecha_jefe').value);
-      const predio = $('predio_jefe').value;
-      const turno = $('turno_jefe').value;
-      const cupos = {};
-      ESCUELAS.forEach((e, i) => {
-        cupos[e] = Math.max(0, parseInt($('cupo_' + i).value, 10) || 0);
-      });
+      var fechaDMY = isoToDMY($('fecha_jefe').value);
+      var predio = $('predio_jefe').value;
+      var turno = $('turno_jefe').value;
+      var cupos = {};
+      for (var i = 0; i < ESCUELAS.length; i++) {
+        cupos[ESCUELAS[i]] = Math.max(0, parseInt($('cupo_' + i).value, 10) || 0);
+      }
 
-      const btn = $('btn_guardar_cronograma');
+      var btn = $('btn_guardar_cronograma');
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
       try {
-        const res = await api('guardarCronograma', { fechaDMY, predio, turno, cupos });
+        var res = await api('guardarCronograma', { fechaDMY: fechaDMY, predio: predio, turno: turno, cupos: cupos });
+        if (res.authError) return;
         if (!res.ok) {
           toast(res.error || 'No se pudo guardar el cronograma.', 'err');
           return;
@@ -1084,194 +662,133 @@
         toast(res.message || 'Cronograma publicado exitosamente.', 'ok');
         loadCronogramaSlot();
       } catch (err) {
-        toast(err.message, 'err');
+        toast(err && err.message ? err.message : String(err), 'err');
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Publicar Cronograma';
       }
     }
 
-    /* ============================== DIRECTOR ============================== */
     async function loadDirectorData() {
-      const rid = ++state.reqDir;
-      const fechaDMY = isoToDMY($('fecha_dir').value);
-      const predio = $('predio_dir').value;
-      const turno = $('turno_dir').value;
+      var rid = ++state.reqDir;
+      var fechaDMY = isoToDMY($('fecha_dir').value);
+      var predio = $('predio_dir').value;
+      var turno = $('turno_dir').value;
       if (!fechaDMY) return;
 
       $('dir_panel_cupos').innerHTML = '<div class="card"><div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Cargando cupos...</div></div>';
       try {
-        const res = await api('getDirectorData', { fechaDMY, predio, turno });
-        if (rid !== state.reqDir) return;
+        var res = await api('getDirectorData', { fechaDMY: fechaDMY, predio: predio, turno: turno });
+        if (rid !== state.reqDir || res.authError) return;
         if (!res.ok) {
           $('dir_banner_global').innerHTML = '';
-          $('dir_panel_cupos').innerHTML = `<div class="banner banner-red"><h4><i class="fa-solid fa-circle-xmark"></i> Error</h4><p>${esc(res.error)}</p></div>`;
+          $('dir_panel_cupos').innerHTML = '<div class="banner banner-red"><h4><i class="fa-solid fa-circle-xmark"></i> Error</h4><p>' + esc(res.error) + '</p></div>';
           return;
         }
         state.dirRegistrados = res.registrados || [];
         renderDirector(res);
       } catch (err) {
         if (rid !== state.reqDir) return;
-        $('dir_panel_cupos').innerHTML = `<div class="banner banner-red"><h4><i class="fa-solid fa-circle-xmark"></i> Error de conexión</h4><p>${esc(err.message)}</p></div>`;
+        $('dir_panel_cupos').innerHTML = '<div class="banner banner-red"><h4><i class="fa-solid fa-circle-xmark"></i> Error de conexión</h4><p>' + esc(err && err.message ? err.message : String(err)) + '</p></div>';
       }
     }
 
     function renderRegistradosListHtml(items, bloqueadoPorHora) {
-      return items.map((row, idx) => {
-        let accionHtml = '';
+      return items.map(function(row, idx) {
+        var accionHtml = '';
         if (row.editable) {
-          accionHtml = `<button type="button" class="btn btn-outline btn-sm btn-edit-asp" data-idx="${idx}"><i class="fa-solid fa-pen"></i> Editar</button>`;
+          accionHtml = '<button type="button" class="btn btn-outline btn-sm btn-edit-asp" data-idx="' + idx + '"><i class="fa-solid fa-pen"></i> Editar</button>';
         } else if (row.estado !== 'Pendiente de Control') {
-          accionHtml = `<span class="asp-lock"><i class="fa-solid fa-lock"></i> Auditado (${esc(row.estado)})</span>`;
+          accionHtml = '<span class="asp-lock"><i class="fa-solid fa-lock"></i> Auditado (' + esc(row.estado) + ')</span>';
         } else {
-          accionHtml = `<span class="asp-lock"><i class="fa-solid fa-lock"></i> ${bloqueadoPorHora ? 'Plazo cerrado (23:59 hs)' : 'Bloqueado'}</span>`;
+          accionHtml = '<span class="asp-lock"><i class="fa-solid fa-lock"></i> ' + (bloqueadoPorHora ? 'Plazo cerrado (23:59 hs)' : 'Bloqueado') + '</span>';
         }
-        return `
-          <div class="asp-item">
-            <div>
-              <span style="color:var(--muted); font-size:12px; font-weight:600; margin-right:6px;">Cupo ${esc(row.slotNro || idx + 1)}:</span>
-              <strong>${esc(row.aspirante)}</strong>
-            </div>
-            ${accionHtml}
-          </div>`;
+        return '<div class="asp-item"><div><span style="color:var(--muted); font-size:12px; font-weight:600; margin-right:6px;">Cupo ' + esc(row.slotNro || idx + 1) + ':</span><strong>' + esc(row.aspirante) + '</strong></div>' + accionHtml + '</div>';
       }).join('');
     }
 
     function renderDirector(data) {
-      // Banner Global del día
-      const bg = data.bannerGlobal;
-      let bannerHtml = '';
+      var bg = data.bannerGlobal;
+      var bannerHtml = '';
       if (bg.totalExigidos === 0) {
-        bannerHtml = `
-          <div class="banner banner-slate">
-            <h4><i class="fa-solid fa-circle-info"></i> Sin requerimientos para hoy</h4>
-            <p>No se le han asignado cupos obligatorios a su escuela en el ${esc(data.fechaDMY)} (verifique la fecha).</p>
-          </div>`;
+        bannerHtml = '<div class="banner banner-slate"><h4><i class="fa-solid fa-circle-info"></i> Sin requerimientos para hoy</h4><p>No se le han asignado cupos obligatorios a su escuela en el ' + esc(data.fechaDMY) + ' (verifique la fecha).</p></div>';
       } else if (bg.cargadosCount < bg.totalExigidos) {
-        const chips = bg.faltantesDetalle.map(f =>
-          `<span class="chip">${esc(f.predio)} · ${esc(f.turno)} (${f.cargados}/${f.exigidos})</span>`
-        ).join('');
-        bannerHtml = `
-          <div class="banner banner-amber">
-            <h4><i class="fa-solid fa-triangle-exclamation"></i> Verifique los demás predios o cupos que le faltan completar</h4>
-            <p>Ha completado <strong>${bg.cargadosCount}</strong> de <strong>${bg.totalExigidos}</strong> predios/turnos requeridos para el ${esc(data.fechaDMY)}.</p>
-            <div class="banner-chips">${chips}</div>
-          </div>`;
+        var chips = bg.faltantesDetalle.map(function(f) {
+          return '<span class="chip">' + esc(f.predio) + ' · ' + esc(f.turno) + ' (' + f.cargados + '/' + f.exigidos + ')</span>';
+        }).join('');
+        bannerHtml = '<div class="banner banner-amber"><h4><i class="fa-solid fa-triangle-exclamation"></i> Verifique los demás predios o cupos que le faltan completar</h4><p>Ha completado <strong>' + bg.cargadosCount + '</strong> de <strong>' + bg.totalExigidos + '</strong> predios/turnos requeridos para el ' + esc(data.fechaDMY) + '.</p><div class="banner-chips">' + chips + '</div></div>';
       } else {
-        bannerHtml = `
-          <div class="banner banner-green">
-            <h4><i class="fa-solid fa-circle-check"></i> ¡Carga Completa del Día!</h4>
-            <p>Ya completó todos los aspirantes requeridos para el ${esc(data.fechaDMY)}.</p>
-          </div>`;
+        bannerHtml = '<div class="banner banner-green"><h4><i class="fa-solid fa-circle-check"></i> ¡Carga Completa del Día!</h4><p>Ya completó todos los aspirantes requeridos para el ' + esc(data.fechaDMY) + '.</p></div>';
       }
 
       if (data.bloqueadoPorHora) {
-        bannerHtml += `
-          <div class="banner banner-red">
-            <h4><i class="fa-solid fa-lock"></i> Plazo cerrado (corte 23:59 hs hora Argentina)</h4>
-            <p>El plazo para cargar, editar o borrar aspirantes del <strong>${esc(data.fechaDMY)}</strong> cerró el <strong>${esc(data.cutoffTexto)}</strong>. Para cambios de último momento, comuníquese directamente con Leo Manino.</p>
-          </div>`;
+        bannerHtml += '<div class="banner banner-red"><h4><i class="fa-solid fa-lock"></i> Plazo cerrado (corte 23:59 hs hora Argentina)</h4><p>El plazo para cargar, editar o borrar aspirantes del <strong>' + esc(data.fechaDMY) + '</strong> cerró el <strong>' + esc(data.cutoffTexto) + '</strong>. Para cambios de último momento, comuníquese directamente con Leo Manino.</p></div>';
       }
       $('dir_banner_global').innerHTML = bannerHtml;
 
-      // Panel del slot seleccionado
-      let panelHtml = '';
+      var panelHtml = '';
       if (data.cuposExigidos === 0) {
-        panelHtml = `
-          <div class="card card-warning">
-            <div class="card-header"><h3 class="card-title">Sin Requerimientos</h3></div>
-            <div class="card-body"><p style="margin:0;">No se le han asignado cupos obligatorios para ${esc(data.predio)} (${esc(data.turno)}).</p></div>
-          </div>`;
+        panelHtml = '<div class="card card-warning"><div class="card-header"><h3 class="card-title">Sin Requerimientos</h3></div><div class="card-body"><p style="margin:0;">No se le han asignado cupos obligatorios para ' + esc(data.predio) + ' (' + esc(data.turno) + ').</p></div></div>';
       } else if (data.bloqueadoPorHora) {
-        const listHtml = data.registrados.length > 0
+        var listHtml = data.registrados.length > 0
           ? renderRegistradosListHtml(data.registrados, true)
-          : `<p style="margin:0; color:var(--muted);">No se registraron aspirantes antes del cierre.</p>`;
-        const avisoVacios = data.cuposRestantes > 0
-          ? `<p style="margin:10px 0 0 0; font-size:12.5px; color:#991b1b; font-weight:500;">Quedaron ${data.cuposRestantes} de ${data.cuposExigidos} cupo(s) sin cargar. Ya no se permiten nuevas altas después de las 23:59 hs.</p>`
+          : '<p style="margin:0; color:var(--muted);">No se registraron aspirantes antes del cierre.</p>';
+        var avisoVacios = data.cuposRestantes > 0
+          ? '<p style="margin:10px 0 0 0; font-size:12.5px; color:#991b1b; font-weight:500;">Quedaron ' + data.cuposRestantes + ' de ' + data.cuposExigidos + ' cupo(s) sin cargar. Ya no se permiten nuevas altas después de las 23:59 hs.</p>'
           : '';
-        panelHtml = `
-          <div class="card card-danger">
-            <div class="card-header"><h3 class="card-title">🔒 Nómina Cerrada (${data.cuposCargados} de ${data.cuposExigidos})</h3></div>
-            <div class="card-body">
-              ${listHtml}
-              ${avisoVacios}
-            </div>
-          </div>`;
+        panelHtml = '<div class="card card-danger"><div class="card-header"><h3 class="card-title">🔒 Nómina Cerrada (' + data.cuposCargados + ' de ' + data.cuposExigidos + ')</h3></div><div class="card-body">' + listHtml + avisoVacios + '</div></div>';
       } else if (data.cuposRestantes === 0) {
-        panelHtml = `
-          <div class="card card-success">
-            <div class="card-header"><h3 class="card-title">✅ Nómina Registrada</h3></div>
-            <div class="card-body">
-              <h4 style="margin:0 0 6px 0; color:#065f46;"><i class="fa-solid fa-circle-check"></i> Carga finalizada para este turno</h4>
-              <p style="margin:0 0 14px 0; font-size:14px;">Ya envió la nómina completa de los ${data.cuposExigidos} aspirantes requeridos.</p>
-              ${renderRegistradosListHtml(data.registrados, false)}
-              <p style="font-size:12px; color:var(--muted); margin:12px 0 0 0;">
-                <i class="fa-solid fa-pen"></i> Puede editar o liberar cupos hasta el <strong>${esc(data.cutoffTexto)}</strong> (hora Argentina).
-              </p>
-            </div>
-          </div>`;
+        panelHtml = '<div class="card card-success"><div class="card-header"><h3 class="card-title">✅ Nómina Registrada</h3></div><div class="card-body"><h4 style="margin:0 0 6px 0; color:#065f46;"><i class="fa-solid fa-circle-check"></i> Carga finalizada para este turno</h4><p style="margin:0 0 14px 0; font-size:14px;">Ya envió la nómina completa de los ' + data.cuposExigidos + ' aspirantes requeridos.</p>' + renderRegistradosListHtml(data.registrados, false) + '<p style="font-size:12px; color:var(--muted); margin:12px 0 0 0;"><i class="fa-solid fa-pen"></i> Puede editar o liberar cupos hasta el <strong>' + esc(data.cutoffTexto) + '</strong> (hora Argentina).</p></div></div>';
       } else {
-        const yaCargadosHtml = data.cuposCargados > 0 ? `
-          <div class="banner banner-green" style="margin-bottom:16px;">
-            <h4><i class="fa-solid fa-circle-check"></i> Ya registrados (${data.cuposCargados} de ${data.cuposExigidos})</h4>
-            <div style="margin-top:8px;">${renderRegistradosListHtml(data.registrados, false)}</div>
-            <p style="margin-top:8px; font-size:12px;">Puede editar o liberar los ya cargados hasta el <strong>${esc(data.cutoffTexto)}</strong>, o completar abajo los cupos restantes.</p>
-          </div>` : '';
+        var yaCargadosHtml = data.cuposCargados > 0
+          ? '<div class="banner banner-green" style="margin-bottom:16px;"><h4><i class="fa-solid fa-circle-check"></i> Ya registrados (' + data.cuposCargados + ' de ' + data.cuposExigidos + ')</h4><div style="margin-top:8px;">' + renderRegistradosListHtml(data.registrados, false) + '</div><p style="margin-top:8px; font-size:12px;">Puede editar o liberar los ya cargados hasta el <strong>' + esc(data.cutoffTexto) + '</strong>, o completar abajo los cupos restantes.</p></div>'
+          : '';
 
-        let inputsHtml = '';
-        for (let i = 0; i < data.cuposRestantes; i++) {
-          const nro = data.cuposCargados + i + 1;
-          inputsHtml += `
-            <div class="slot-row">
-              <label for="asp_input_${i}" style="margin:0;">Aspirante ${nro}:</label>
-              <input id="asp_input_${i}" class="asp-new-input" type="text" maxlength="30" placeholder="Nombre y Apellido (máx. 30 caracteres)" />
-            </div>`;
+        var inputsHtml = '';
+        for (var i = 0; i < data.cuposRestantes; i++) {
+          var nro = data.cuposCargados + i + 1;
+          inputsHtml += '<div class="slot-row"><label for="asp_input_' + i + '" style="margin:0;">Aspirante ' + nro + ':</label><input id="asp_input_' + i + '" class="asp-new-input" type="text" maxlength="30" placeholder="Nombre y Apellido (máx. 30 caracteres)" /></div>';
         }
 
-        panelHtml = `
-          <div class="card card-primary">
-            <div class="card-header"><h3 class="card-title">Cargar Nómina — Cupos Disponibles: ${data.cuposRestantes} de ${data.cuposExigidos}</h3></div>
-            <div class="card-body">
-              ${yaCargadosHtml}
-              <p class="helper">Ingrese Nombre y Apellido de los aspirantes disponibles (máximo 30 caracteres). Cierre automático: <strong>${esc(data.cutoffTexto)}</strong> (hora Argentina).</p>
-              ${inputsHtml}
-              <div style="margin-top:16px;">
-                <button id="btn_enviar_nomina" type="button" class="btn btn-success">
-                  <i class="fa-solid fa-paper-plane"></i> Enviar Nómina de Guardia
-                </button>
-              </div>
-            </div>
-          </div>`;
+        panelHtml = '<div class="card card-primary"><div class="card-header"><h3 class="card-title">Cargar Nómina — Cupos Disponibles: ' + data.cuposRestantes + ' de ' + data.cuposExigidos + '</h3></div><div class="card-body">' + yaCargadosHtml + '<p class="helper">Ingrese Nombre y Apellido de los aspirantes disponibles (máximo 30 caracteres). Cierre automático: <strong>' + esc(data.cutoffTexto) + '</strong> (hora Argentina).</p>' + inputsHtml + '<div style="margin-top:16px;"><button id="btn_enviar_nomina" type="button" class="btn btn-success"><i class="fa-solid fa-paper-plane"></i> Enviar Nómina de Guardia</button></div></div></div>';
       }
 
       $('dir_panel_cupos').innerHTML = panelHtml;
 
-      $('dir_panel_cupos').querySelectorAll('.btn-edit-asp').forEach(btn => {
-        btn.addEventListener('click', () => openEditModal(state.dirRegistrados[Number(btn.dataset.idx)]));
-      });
+      var editBtns = $('dir_panel_cupos').querySelectorAll('.btn-edit-asp');
+      for (var j = 0; j < editBtns.length; j++) {
+        editBtns[j].addEventListener('click', function() {
+          openEditModal(state.dirRegistrados[Number(this.getAttribute('data-idx'))]);
+        });
+      }
 
-      const sendBtn = $('btn_enviar_nomina');
+      var sendBtn = $('btn_enviar_nomina');
       if (sendBtn) sendBtn.addEventListener('click', enviarNomina);
     }
 
     async function enviarNomina() {
-      const inputs = Array.from(document.querySelectorAll('.asp-new-input'));
-      const nombres = inputs.map(inp => inp.value.trim().slice(0, 30)).filter(Boolean);
+      var inputs = document.querySelectorAll('.asp-new-input');
+      var nombres = [];
+      for (var i = 0; i < inputs.length; i++) {
+        var v = inputs[i].value.trim().slice(0, 30);
+        if (v) nombres.push(v);
+      }
       if (nombres.length === 0) {
         toast('Ingrese al menos un aspirante antes de enviar.', 'warn');
         return;
       }
 
-      const btn = $('btn_enviar_nomina');
+      var btn = $('btn_enviar_nomina');
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando nómina...';
       try {
-        const res = await api('guardarNomina', {
+        var res = await api('guardarNomina', {
           fechaDMY: isoToDMY($('fecha_dir').value),
           predio: $('predio_dir').value,
           turno: $('turno_dir').value,
-          nombres
+          nombres: nombres
         });
+        if (res.authError) return;
         if (!res.ok) {
           toast(res.error || 'No se pudo guardar la nómina.', 'err');
           loadDirectorData();
@@ -1280,22 +797,21 @@
         toast(res.message, 'ok');
         loadDirectorData();
       } catch (err) {
-        toast(err.message, 'err');
+        toast(err && err.message ? err.message : String(err), 'err');
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Enviar Nómina de Guardia';
       }
     }
 
-    /* ---------- Modal Director ---------- */
     function openEditModal(row) {
       if (!row) return;
       state.editTarget = row;
       $('modal_edit_title').textContent = 'Editar Aspirante - ' + row.escuela;
-      $('modal_edit_meta').textContent = `Jornada: ${row.fecha} | ${row.predio} (${row.turno})`;
+      $('modal_edit_meta').textContent = 'Jornada: ' + row.fecha + ' | ' + row.predio + ' (' + row.turno + ')';
       $('modal_nuevo_nombre').value = row.aspirante;
       $('confirm_delete_box').classList.remove('open');
       $('modal_edit_asp').classList.add('open');
-      setTimeout(() => $('modal_nuevo_nombre').focus(), 50);
+      setTimeout(function() { $('modal_nuevo_nombre').focus(); }, 50);
     }
 
     function closeEditModal() {
@@ -1305,27 +821,28 @@
     }
 
     async function confirmarEdicionAsp() {
-      const t = state.editTarget;
+      var t = state.editTarget;
       if (!t) return;
-      const nuevoNombre = $('modal_nuevo_nombre').value.trim().slice(0, 30);
+      var nuevoNombre = $('modal_nuevo_nombre').value.trim().slice(0, 30);
       if (!nuevoNombre) {
-        toast("Ingrese un nombre válido o use 'Borrar' para liberar el cupo.", 'warn');
+        toast('Ingrese un nombre válido o use Borrar para liberar el cupo.', 'warn');
         return;
       }
 
-      const btn = $('btn_modal_guardar');
+      var btn = $('btn_modal_guardar');
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
       try {
-        const res = await api('editarAspirante', {
+        var res = await api('editarAspirante', {
           rowNum: t.rowNum,
           fechaDMY: t.fecha,
           predio: t.predio,
           turno: t.turno,
           aspiranteOriginal: t.aspirante,
           slotNro: t.slotNro,
-          nuevoNombre
+          nuevoNombre: nuevoNombre
         });
+        if (res.authError) return;
         if (!res.ok) {
           toast(res.error, 'err');
           closeEditModal();
@@ -1336,7 +853,7 @@
         closeEditModal();
         loadDirectorData();
       } catch (err) {
-        toast(err.message, 'err');
+        toast(err && err.message ? err.message : String(err), 'err');
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-check"></i> Guardar cambio';
@@ -1344,13 +861,13 @@
     }
 
     async function confirmarBorradoAsp() {
-      const t = state.editTarget;
+      var t = state.editTarget;
       if (!t) return;
-      const btn = $('btn_confirm_delete_yes');
+      var btn = $('btn_confirm_delete_yes');
       btn.disabled = true;
       btn.textContent = 'Borrando...';
       try {
-        const res = await api('borrarAspirante', {
+        var res = await api('borrarAspirante', {
           rowNum: t.rowNum,
           fechaDMY: t.fecha,
           predio: t.predio,
@@ -1358,6 +875,7 @@
           aspiranteOriginal: t.aspirante,
           slotNro: t.slotNro
         });
+        if (res.authError) return;
         if (!res.ok) {
           toast(res.error, 'err');
           closeEditModal();
@@ -1368,28 +886,27 @@
         closeEditModal();
         loadDirectorData();
       } catch (err) {
-        toast(err.message, 'err');
+        toast(err && err.message ? err.message : String(err), 'err');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Sí, borrar';
       }
     }
 
-    /* ============================== CONTROL (LEO / DAVID / AYELÉN) ============================== */
     async function loadControlData() {
-      const rid = ++state.reqCtrl;
-      const fechaDMY = isoToDMY($('fecha_audit').value);
-      const predio = $('predio_audit').value;
-      const turno = $('turno_audit').value;
+      var rid = ++state.reqCtrl;
+      var fechaDMY = isoToDMY($('fecha_audit').value);
+      var predio = $('predio_audit').value;
+      var turno = $('turno_audit').value;
       if (!fechaDMY) return;
 
       $('ctrl_panel_pendientes').innerHTML = '<div class="card"><div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Cargando aspirantes...</div></div>';
       $('ctrl_panel_editables').innerHTML = '';
       try {
-        const res = await api('getControlData', { fechaDMY, predio, turno });
-        if (rid !== state.reqCtrl) return;
+        var res = await api('getControlData', { fechaDMY: fechaDMY, predio: predio, turno: turno });
+        if (rid !== state.reqCtrl || res.authError) return;
         if (!res.ok) {
-          $('ctrl_panel_pendientes').innerHTML = `<div class="banner banner-red"><h4><i class="fa-solid fa-circle-xmark"></i> Error</h4><p>${esc(res.error)}</p></div>`;
+          $('ctrl_panel_pendientes').innerHTML = '<div class="banner banner-red"><h4><i class="fa-solid fa-circle-xmark"></i> Error</h4><p>' + esc(res.error) + '</p></div>';
           return;
         }
         state.ctrlPendientes = res.pendientes || [];
@@ -1400,160 +917,93 @@
         renderHistorial();
       } catch (err) {
         if (rid !== state.reqCtrl) return;
-        $('ctrl_panel_pendientes').innerHTML = `<div class="banner banner-red"><h4><i class="fa-solid fa-circle-xmark"></i> Error de conexión</h4><p>${esc(err.message)}</p></div>`;
+        $('ctrl_panel_pendientes').innerHTML = '<div class="banner banner-red"><h4><i class="fa-solid fa-circle-xmark"></i> Error de conexión</h4><p>' + esc(err && err.message ? err.message : String(err)) + '</p></div>';
       }
     }
 
     function optionsEstadoHtml(selectedVal) {
-      let extra = '';
+      var html = '';
       if (selectedVal && ESTADOS_CONTROL.indexOf(selectedVal) === -1) {
-        extra = `<option value="" selected disabled>Actual: ${esc(selectedVal)}</option>`;
+        html += '<option value="" selected disabled>Actual: ' + esc(selectedVal) + '</option>';
       }
-      return extra + ESTADOS_CONTROL.map(e =>
-        `<option value="${esc(e)}" ${e === selectedVal ? 'selected' : ''}>${esc(e)}</option>`
-      ).join('');
+      for (var i = 0; i < ESTADOS_CONTROL.length; i++) {
+        var e = ESTADOS_CONTROL[i];
+        html += '<option value="' + esc(e) + '"' + (e === selectedVal ? ' selected' : '') + '>' + esc(e) + '</option>';
+      }
+      return html;
     }
 
     function renderControl(data) {
-      // MODIFICACIÓN 2: Banner Global de pendientes en Control
-      const r = data.resumenDia;
-      let bannerHtml = '';
+      var r = data.resumenDia;
+      var bannerHtml = '';
       if (r.totalDia === 0) {
-        bannerHtml = `
-          <div class="banner banner-slate">
-            <h4><i class="fa-solid fa-circle-info"></i> Sin aspirantes cargados</h4>
-            <p>Todavía no hay aspirantes cargados en ningún predio para el ${esc(data.fechaDMY)}.</p>
-          </div>`;
+        bannerHtml = '<div class="banner banner-slate"><h4><i class="fa-solid fa-circle-info"></i> Sin aspirantes cargados</h4><p>Todavía no hay aspirantes cargados en ningún predio para el ' + esc(data.fechaDMY) + '.</p></div>';
       } else if (r.pendientesDia > 0) {
-        const chips = r.detalleFaltantes.map(f =>
-          `<span class="chip">${esc(f.predio)} · ${esc(f.turno)} (${f.pendientes} pend.)</span>`
-        ).join('');
-        bannerHtml = `
-          <div class="banner banner-amber">
-            <h4><i class="fa-solid fa-triangle-exclamation"></i> Verificar demás predios y turnos</h4>
-            <p>Faltan <strong>${r.pendientesDia}</strong> aspirante(s) por verificar de <strong>${r.totalDia}</strong> cargados para el ${esc(data.fechaDMY)}.</p>
-            <div class="banner-chips">${chips}</div>
-          </div>`;
+        var chips = r.detalleFaltantes.map(function(f) {
+          return '<span class="chip">' + esc(f.predio) + ' · ' + esc(f.turno) + ' (' + f.pendientes + ' pend.)</span>';
+        }).join('');
+        bannerHtml = '<div class="banner banner-amber"><h4><i class="fa-solid fa-triangle-exclamation"></i> Verificar demás predios y turnos</h4><p>Faltan <strong>' + r.pendientesDia + '</strong> aspirante(s) por verificar de <strong>' + r.totalDia + '</strong> cargados para el ' + esc(data.fechaDMY) + '.</p><div class="banner-chips">' + chips + '</div></div>';
       } else {
-        bannerHtml = `
-          <div class="banner banner-green">
-            <h4><i class="fa-solid fa-circle-check"></i> ¡Control completo del día!</h4>
-            <p>Se verificaron todos los aspirantes del ${esc(data.fechaDMY)} (<strong>${r.totalDia}</strong> de <strong>${r.totalDia}</strong>).</p>
-          </div>`;
+        bannerHtml = '<div class="banner banner-green"><h4><i class="fa-solid fa-circle-check"></i> ¡Control completo del día!</h4><p>Se verificaron todos los aspirantes del ' + esc(data.fechaDMY) + ' (<strong>' + r.totalDia + '</strong> de <strong>' + r.totalDia + '</strong>).</p></div>';
       }
       $('ctrl_banner_global').innerHTML = bannerHtml;
 
-      // Panel Pendientes
-      const pList = data.pendientes || [];
-      const cList = data.controlados || [];
+      var pList = data.pendientes || [];
+      var cList = data.controlados || [];
 
       if (pList.length === 0 && cList.length === 0) {
-        $('ctrl_panel_pendientes').innerHTML = `
-          <div class="card card-warning">
-            <div class="card-header"><h3 class="card-title">Sin Nóminas Cargadas — ${esc(data.predio)} (${esc(data.turno)})</h3></div>
-            <div class="card-body"><p style="margin:0;">Las escuelas aún no han enviado nombres para este predio y turno.</p></div>
-          </div>`;
+        $('ctrl_panel_pendientes').innerHTML = '<div class="card card-warning"><div class="card-header"><h3 class="card-title">Sin Nóminas Cargadas — ' + esc(data.predio) + ' (' + esc(data.turno) + ')</h3></div><div class="card-body"><p style="margin:0;">Las escuelas aún no han enviado nombres para este predio y turno.</p></div></div>';
       } else if (pList.length === 0) {
-        $('ctrl_panel_pendientes').innerHTML = `
-          <div class="card card-success">
-            <div class="card-header"><h3 class="card-title">Control de Campo — ${esc(data.predio)} (${esc(data.turno)})</h3></div>
-            <div class="card-body">
-              <h4 style="margin:0 0 4px 0; color:#065f46;"><i class="fa-solid fa-circle-check"></i> ¡Tomada de lista completa!</h4>
-              <p style="margin:0; font-size:13.5px; color:#047857;">Todos los aspirantes de este turno ya fueron validados. Si hubo algún error, podés corregirlo abajo.</p>
-            </div>
-          </div>`;
+        $('ctrl_panel_pendientes').innerHTML = '<div class="card card-success"><div class="card-header"><h3 class="card-title">Control de Campo — ' + esc(data.predio) + ' (' + esc(data.turno) + ')</h3></div><div class="card-body"><h4 style="margin:0 0 4px 0; color:#065f46;"><i class="fa-solid fa-circle-check"></i> ¡Tomada de lista completa!</h4><p style="margin:0; font-size:13.5px; color:#047857;">Todos los aspirantes de este turno ya fueron validados. Si hubo algún error, podés corregirlo abajo.</p></div></div>';
       } else {
-        const rowsHtml = pList.map((row, idx) => `
-          <div class="ctrl-row">
-            <div>
-              <strong style="font-size:14px;">${esc(row.escuela)} (${esc(row.aspirante || 'SIN DESIGNAR')})</strong>
-              <div class="ctrl-meta"><i class="fa-solid fa-location-dot"></i> ${esc(row.predio)} | ${esc(row.turno)} · Cupo ${esc(row.slotNro || '-')}</div>
-            </div>
-            <div>
-              <select id="pend_estado_${idx}">${optionsEstadoHtml('Presente')}</select>
-            </div>
-            <div>
-              <input id="pend_motivo_${idx}" type="text" placeholder="Motivo..." />
-            </div>
-          </div>`).join('');
+        var rowsHtml = pList.map(function(row, idx) {
+          return '<div class="ctrl-row"><div><strong style="font-size:14px;">' + esc(row.escuela) + ' (' + esc(row.aspirante || 'SIN DESIGNAR') + ')</strong><div class="ctrl-meta"><i class="fa-solid fa-location-dot"></i> ' + esc(row.predio) + ' | ' + esc(row.turno) + ' · Cupo ' + esc(row.slotNro || '-') + '</div></div><div><select id="pend_estado_' + idx + '">' + optionsEstadoHtml('Presente') + '</select></div><div><input id="pend_motivo_' + idx + '" type="text" placeholder="Motivo..." /></div></div>';
+        }).join('');
 
-        $('ctrl_panel_pendientes').innerHTML = `
-          <div class="card card-danger">
-            <div class="card-header"><h3 class="card-title">Control de Campo — Pendientes: ${pList.length}</h3></div>
-            <div class="card-body">
-              <p class="helper">Verificar presencia de los aspirantes en <strong>${esc(data.predio)}</strong> (${esc(data.turno)}).</p>
-              ${rowsHtml}
-              <div style="margin-top:14px;">
-                <button id="btn_guardar_control" type="button" class="btn btn-danger">
-                  <i class="fa-solid fa-check-double"></i> Guardar y Validar Control
-                </button>
-              </div>
-            </div>
-          </div>`;
-
+        $('ctrl_panel_pendientes').innerHTML = '<div class="card card-danger"><div class="card-header"><h3 class="card-title">Control de Campo — Pendientes: ' + pList.length + '</h3></div><div class="card-body"><p class="helper">Verificar presencia de los aspirantes en <strong>' + esc(data.predio) + '</strong> (' + esc(data.turno) + ').</p>' + rowsHtml + '<div style="margin-top:14px;"><button id="btn_guardar_control" type="button" class="btn btn-danger"><i class="fa-solid fa-check-double"></i> Guardar y Validar Control</button></div></div></div>';
         $('btn_guardar_control').addEventListener('click', guardarControlPendientes);
       }
 
-      // MODIFICACIÓN 1: Panel Ya Controlados (editable si hubo error)
       if (cList.length > 0) {
-        const editRowsHtml = cList.map((row, idx) => {
-          const info = estadoInfo(row.estado);
-          return `
-            <div class="ctrl-row ctrl-row-edit">
-              <div>
-                <strong style="font-size:14px;">${esc(row.escuela)} (${esc(row.aspirante)})</strong>
-                <div class="ctrl-meta">${esc(row.predio)} | ${esc(row.turno)} · Cupo ${esc(row.slotNro || '-')}</div>
-                <span class="badge-estado ${info.badge}">${esc(row.estado)}</span>
-              </div>
-              <div>
-                <select id="edit_estado_${idx}">${optionsEstadoHtml(row.estado)}</select>
-              </div>
-              <div>
-                <input id="edit_motivo_${idx}" type="text" value="${esc(row.observacion)}" placeholder="Motivo (opcional)" />
-              </div>
-              <div>
-                <button type="button" class="btn btn-info btn-sm btn-upd-ctrl" data-idx="${idx}" style="width:100%;">
-                  <i class="fa-solid fa-floppy-disk"></i> Actualizar
-                </button>
-              </div>
-            </div>`;
+        var editRowsHtml = cList.map(function(row, idx) {
+          var info = estadoInfo(row.estado);
+          return '<div class="ctrl-row ctrl-row-edit"><div><strong style="font-size:14px;">' + esc(row.escuela) + ' (' + esc(row.aspirante) + ')</strong><div class="ctrl-meta">' + esc(row.predio) + ' | ' + esc(row.turno) + ' · Cupo ' + esc(row.slotNro || '-') + '</div><span class="badge-estado ' + info.badge + '">' + esc(row.estado) + '</span></div><div><select id="edit_estado_' + idx + '">' + optionsEstadoHtml(row.estado) + '</select></div><div><input id="edit_motivo_' + idx + '" type="text" value="' + esc(row.observacion) + '" placeholder="Motivo (opcional)" /></div><div><button type="button" class="btn btn-info btn-sm btn-upd-ctrl" data-idx="' + idx + '" style="width:100%;"><i class="fa-solid fa-floppy-disk"></i> Actualizar</button></div></div>';
         }).join('');
 
-        $('ctrl_panel_editables').innerHTML = `
-          <div class="card card-info">
-            <div class="card-header"><h3 class="card-title">Aspirantes ya controlados (${cList.length}) — Corregir si hubo error</h3></div>
-            <div class="card-body">
-              <p class="helper">Si marcaste mal un Presente, Ausente o Desaprobado, cambiá el estado o motivo y tocá <strong>Actualizar</strong> en esa fila.</p>
-              ${editRowsHtml}
-            </div>
-          </div>`;
+        $('ctrl_panel_editables').innerHTML = '<div class="card card-info"><div class="card-header"><h3 class="card-title">Aspirantes ya controlados (' + cList.length + ') — Corregir si hubo error</h3></div><div class="card-body"><p class="helper">Si marcaste mal un Presente, Ausente o Desaprobado, cambiá el estado o motivo y tocá <strong>Actualizar</strong> en esa fila.</p>' + editRowsHtml + '</div></div>';
 
-        $('ctrl_panel_editables').querySelectorAll('.btn-upd-ctrl').forEach(btn => {
-          btn.addEventListener('click', () => actualizarControlIndividual(Number(btn.dataset.idx), btn));
-        });
+        var updBtns = $('ctrl_panel_editables').querySelectorAll('.btn-upd-ctrl');
+        for (var j = 0; j < updBtns.length; j++) {
+          updBtns[j].addEventListener('click', function() {
+            actualizarControlIndividual(Number(this.getAttribute('data-idx')), this);
+          });
+        }
       }
     }
 
     async function guardarControlPendientes() {
-      const btn = $('btn_guardar_control');
-      const registros = state.ctrlPendientes.map((row, idx) => ({
-        rowNum: row.rowNum,
-        escuela: row.escuela,
-        aspirante: row.aspirante,
-        slotNro: row.slotNro,
-        estado: $('pend_estado_' + idx).value,
-        motivo: $('pend_motivo_' + idx).value.trim()
-      }));
+      var btn = $('btn_guardar_control');
+      var registros = state.ctrlPendientes.map(function(row, idx) {
+        return {
+          rowNum: row.rowNum,
+          escuela: row.escuela,
+          aspirante: row.aspirante,
+          slotNro: row.slotNro,
+          estado: $('pend_estado_' + idx).value,
+          motivo: $('pend_motivo_' + idx).value.trim()
+        };
+      });
 
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Guardando...';
       try {
-        const res = await api('guardarControlPendientes', {
+        var res = await api('guardarControlPendientes', {
           fechaDMY: isoToDMY($('fecha_audit').value),
           predio: $('predio_audit').value,
           turno: $('turno_audit').value,
-          registros
+          registros: registros
         });
+        if (res.authError) return;
         if (!res.ok) {
           toast(res.error || 'No se pudo guardar el control.', 'err');
           loadControlData();
@@ -1562,26 +1012,26 @@
         toast(res.message, 'ok');
         loadControlData();
       } catch (err) {
-        toast(err.message, 'err');
+        toast(err && err.message ? err.message : String(err), 'err');
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-check-double"></i> Guardar y Validar Control';
       }
     }
 
     async function actualizarControlIndividual(idx, btn) {
-      const row = state.ctrlControlados[idx];
+      var row = state.ctrlControlados[idx];
       if (!row) return;
-      const estado = $('edit_estado_' + idx).value;
+      var estado = $('edit_estado_' + idx).value;
       if (!estado) {
         toast('Seleccioná un estado válido antes de actualizar.', 'warn');
         return;
       }
-      const motivo = $('edit_motivo_' + idx).value.trim();
+      var motivo = $('edit_motivo_' + idx).value.trim();
 
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
       try {
-        const res = await api('actualizarControlIndividual', {
+        var res = await api('actualizarControlIndividual', {
           rowNum: row.rowNum,
           fechaDMY: row.fecha,
           predio: row.predio,
@@ -1589,9 +1039,10 @@
           escuela: row.escuela,
           slotNro: row.slotNro,
           aspirante: row.aspirante,
-          estado,
-          motivo
+          estado: estado,
+          motivo: motivo
         });
+        if (res.authError) return;
         if (!res.ok) {
           toast(res.error || 'No se pudo actualizar.', 'err');
           loadControlData();
@@ -1600,82 +1051,68 @@
         toast(res.message, 'ok');
         loadControlData();
       } catch (err) {
-        toast(err.message, 'err');
+        toast(err && err.message ? err.message : String(err), 'err');
         btn.disabled = false;
         btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Actualizar';
       }
     }
 
-    /* ---------- Tabla Historial (igual a Shiny: día si vacío, histórico si buscador tiene texto) ---------- */
     function renderHistorial() {
-      const fechaDMY = isoToDMY($('fecha_audit').value);
-      const q = $('hist_search').value.trim().toLowerCase();
+      var fechaDMY = isoToDMY($('fecha_audit').value);
+      var q = $('hist_search').value.trim().toLowerCase();
 
-      let filtered;
+      var filtered;
       if (q === '') {
-        filtered = state.histAll.filter(r => r.fecha === fechaDMY);
-        $('hist_scope_label').textContent = `Mostrando registros del ${fechaDMY} (escribí en Buscar para ver todo el histórico)`;
+        filtered = state.histAll.filter(function(r) { return r.fecha === fechaDMY; });
+        $('hist_scope_label').textContent = 'Mostrando registros del ' + fechaDMY + ' (escribí en Buscar para ver todo el histórico)';
       } else {
-        filtered = state.histAll.filter(r => {
-          const hay = [r.fecha, r.predio, r.turno, r.escuela, r.aspirante, r.estado, r.observacion]
-            .join(' ').toLowerCase();
-          return hay.includes(q);
+        filtered = state.histAll.filter(function(r) {
+          var hay = [r.fecha, r.predio, r.turno, r.escuela, r.aspirante, r.estado, r.observacion].join(' ').toLowerCase();
+          return hay.indexOf(q) !== -1;
         });
-        $('hist_scope_label').textContent = `Buscando "${q}" en todo el histórico`;
+        $('hist_scope_label').textContent = 'Buscando "' + q + '" en todo el histórico';
       }
 
-      const total = filtered.length;
-      const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+      var total = filtered.length;
+      var totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
       if (state.histPage > totalPages) state.histPage = totalPages;
-      const start = (state.histPage - 1) * PAGE_SIZE;
-      const pageRows = filtered.slice(start, start + PAGE_SIZE);
+      var start = (state.histPage - 1) * PAGE_SIZE;
+      var pageRows = filtered.slice(start, start + PAGE_SIZE);
 
-      $('hist_count').textContent = `${total} registro(s)`;
+      $('hist_count').textContent = total + ' registro(s)';
       if (pageRows.length === 0) {
-        $('hist_tbody').innerHTML = `<tr><td colspan="9" style="text-align:center; padding:18px; color:var(--muted);">No hay registros para mostrar.</td></tr>`;
+        $('hist_tbody').innerHTML = '<tr><td colspan="9" style="text-align:center; padding:18px; color:var(--muted);">No hay registros para mostrar.</td></tr>';
       } else {
-        $('hist_tbody').innerHTML = pageRows.map((r, i) => {
-          const info = estadoInfo(r.estado);
-          return `
-            <tr class="${info.row}">
-              <td>${start + i + 1}</td>
-              <td>${esc(r.fecha)}</td>
-              <td>${esc(r.predio)}</td>
-              <td>${esc(r.turno)}</td>
-              <td>${esc(r.escuela)}</td>
-              <td>${esc(r.slotNro || '-')}</td>
-              <td><strong>${esc(r.aspirante)}</strong></td>
-              <td>${esc(r.estado)}</td>
-              <td>${esc(r.observacion)}</td>
-            </tr>`;
+        $('hist_tbody').innerHTML = pageRows.map(function(r, i) {
+          var info = estadoInfo(r.estado);
+          return '<tr class="' + info.row + '"><td>' + (start + i + 1) + '</td><td>' + esc(r.fecha) + '</td><td>' + esc(r.predio) + '</td><td>' + esc(r.turno) + '</td><td>' + esc(r.escuela) + '</td><td>' + esc(r.slotNro || '-') + '</td><td><strong>' + esc(r.aspirante) + '</strong></td><td>' + esc(r.estado) + '</td><td>' + esc(r.observacion) + '</td></tr>';
         }).join('');
       }
 
-      $('hist_page_info').textContent = total > 0
-        ? `Página ${state.histPage} de ${totalPages}`
-        : '';
+      $('hist_page_info').textContent = total > 0 ? 'Página ' + state.histPage + ' de ' + totalPages : '';
       $('hist_prev').disabled = state.histPage <= 1;
       $('hist_next').disabled = state.histPage >= totalPages;
     }
 
-    /* ============================== EVENTOS INICIALES ============================== */
     $('toggle_pwd').addEventListener('click', function() {
-      const inp = $('txt_password');
-      const icon = this.querySelector('i');
+      var inp = $('txt_password');
+      var icon = this.querySelector('i');
       if (inp.type === 'password') {
         inp.type = 'text';
-        icon.classList.replace('fa-eye', 'fa-eye-slash');
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
       } else {
         inp.type = 'password';
-        icon.classList.replace('fa-eye-slash', 'fa-eye');
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
       }
     });
 
     $('btn_login').addEventListener('click', doLogin);
-    $('txt_password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
-    $('txt_usuario').addEventListener('keydown', e => { if (e.key === 'Enter') $('txt_password').focus(); });
+    $('txt_password').addEventListener('keydown', function(e) { if (e.key === 'Enter') doLogin(); });
+    $('txt_usuario').addEventListener('keydown', function(e) { if (e.key === 'Enter') $('txt_password').focus(); });
 
-    $('btn_logout').addEventListener('click', async () => {
+    $('btn_logout').addEventListener('click', async function() {
       try { await api('logout'); } catch (e) {}
       clearSession('');
     });
@@ -1683,35 +1120,42 @@
     $('btn_hamburger').addEventListener('click', openSidebar);
     $('sidebar-overlay').addEventListener('click', closeSidebar);
 
-    ['fecha_jefe', 'predio_jefe', 'turno_jefe'].forEach(id => $(id).addEventListener('change', loadCronogramaSlot));
+    ['fecha_jefe', 'predio_jefe', 'turno_jefe'].forEach(function(id) {
+      $(id).addEventListener('change', loadCronogramaSlot);
+    });
     $('btn_guardar_cronograma').addEventListener('click', guardarCronograma);
 
-    ['fecha_audit', 'predio_audit', 'turno_audit'].forEach(id => $(id).addEventListener('change', loadControlData));
+    ['fecha_audit', 'predio_audit', 'turno_audit'].forEach(function(id) {
+      $(id).addEventListener('change', loadControlData);
+    });
     $('btn_refrescar_control').addEventListener('click', loadControlData);
-    $('hist_search').addEventListener('input', () => { state.histPage = 1; renderHistorial(); });
-    $('hist_prev').addEventListener('click', () => { if (state.histPage > 1) { state.histPage--; renderHistorial(); } });
-    $('hist_next').addEventListener('click', () => { state.histPage++; renderHistorial(); });
+    $('hist_search').addEventListener('input', function() { state.histPage = 1; renderHistorial(); });
+    $('hist_prev').addEventListener('click', function() { if (state.histPage > 1) { state.histPage--; renderHistorial(); } });
+    $('hist_next').addEventListener('click', function() { state.histPage++; renderHistorial(); });
 
-    ['fecha_dir', 'predio_dir', 'turno_dir'].forEach(id => $(id).addEventListener('change', loadDirectorData));
+    ['fecha_dir', 'predio_dir', 'turno_dir'].forEach(function(id) {
+      $(id).addEventListener('change', loadDirectorData);
+    });
     $('btn_refrescar_dir').addEventListener('click', loadDirectorData);
 
     $('modal_edit_close').addEventListener('click', closeEditModal);
     $('btn_modal_cancel').addEventListener('click', closeEditModal);
-    $('modal_edit_asp').addEventListener('click', e => { if (e.target === $('modal_edit_asp')) closeEditModal(); });
+    $('modal_edit_asp').addEventListener('click', function(e) {
+      if (e.target === $('modal_edit_asp')) closeEditModal();
+    });
     $('btn_modal_guardar').addEventListener('click', confirmarEdicionAsp);
-    $('btn_modal_borrar').addEventListener('click', () => $('confirm_delete_box').classList.add('open'));
-    $('btn_confirm_delete_no').addEventListener('click', () => $('confirm_delete_box').classList.remove('open'));
+    $('btn_modal_borrar').addEventListener('click', function() { $('confirm_delete_box').classList.add('open'); });
+    $('btn_confirm_delete_no').addEventListener('click', function() { $('confirm_delete_box').classList.remove('open'); });
     $('btn_confirm_delete_yes').addEventListener('click', confirmarBorradoAsp);
-    document.addEventListener('keydown', e => {
+    document.addEventListener('keydown', function(e) {
       if (e.key === 'Escape' && $('modal_edit_asp').classList.contains('open')) closeEditModal();
     });
 
-    // Restaurar sesión si existe
-    (async function boot() {
+    (function boot() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        var raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
-        const saved = JSON.parse(raw);
+        var saved = JSON.parse(raw);
         if (saved && saved.token && saved.user) {
           state.token = saved.token;
           state.user = saved.user;
