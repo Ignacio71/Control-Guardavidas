@@ -393,6 +393,7 @@
       reqCrono: 0,
       dirRegistrados: [],
       editTarget: null,
+      ctrlPredios: PREDIOS.slice(),
       ctrlPendientes: [],
       ctrlControlados: [],
       histAll: [],
@@ -422,6 +423,25 @@
         .toLowerCase()
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function getPrediosControl(user) {
+      if (!user) return PREDIOS.slice();
+      if (user.rol === 'jefe') return PREDIOS.slice();
+      var uNorm = normalizeText(user.usuario).trim();
+      if (user.rol === 'control') {
+        if (uNorm === 'david' || uNorm.indexOf('david ') === 0) {
+          return ['La Florida', 'Piletas del Parque Alem'];
+        }
+        if (uNorm === 'ayelen' || uNorm.indexOf('ayelen ') === 0) {
+          return ['Rambla Catalunya'];
+        }
+      }
+      if (Array.isArray(user.predios) && user.predios.length > 0) {
+        var validos = user.predios.filter(function(p) { return PREDIOS.indexOf(p) !== -1; });
+        if (validos.length > 0) return validos;
+      }
+      return PREDIOS.slice();
     }
 
     function getHoyArgISO() {
@@ -535,6 +555,7 @@
       state.user = null;
       state.tab = null;
       state.dirRegistrados = [];
+      state.ctrlPredios = PREDIOS.slice();
       state.ctrlPendientes = [];
       state.ctrlControlados = [];
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
@@ -576,7 +597,8 @@
       fillSelect($('turno_jefe'), TURNOS);
       $('fecha_jefe').value = fechaDefault;
 
-      fillSelect($('predio_audit'), PREDIOS);
+      state.ctrlPredios = getPrediosControl(u);
+      fillSelect($('predio_audit'), state.ctrlPredios);
       fillSelect($('turno_audit'), TURNOS);
       $('fecha_audit').value = fechaDefault;
 
@@ -954,7 +976,13 @@
     async function loadControlData() {
       var rid = ++state.reqCtrl;
       var fechaDMY = isoToDMY($('fecha_audit').value);
-      var predio = $('predio_audit').value;
+      var permitidos = state.ctrlPredios && state.ctrlPredios.length > 0 ? state.ctrlPredios : getPrediosControl(state.user);
+      state.ctrlPredios = permitidos;
+      var predioSel = $('predio_audit');
+      if (permitidos.indexOf(predioSel.value) === -1) {
+        fillSelect(predioSel, permitidos);
+      }
+      var predio = predioSel.value;
       var turno = $('turno_audit').value;
       if (!fechaDMY) return;
 
@@ -1000,17 +1028,35 @@
     }
 
     function renderControl(data) {
-      var r = data.resumenDia;
+      var permitidos = state.ctrlPredios || PREDIOS;
+      var restringido = permitidos.length < PREDIOS.length;
+      var r = data.resumenDia || { totalDia: 0, pendientesDia: 0, detalleFaltantes: [] };
+      var detalleFaltantes = (r.detalleFaltantes || []).filter(function(f) {
+        return permitidos.indexOf(f.predio) !== -1;
+      });
+      var pendientesDia = r.pendientesDia;
+      var totalDia = r.totalDia;
+      if (restringido) {
+        pendientesDia = 0;
+        for (var k = 0; k < detalleFaltantes.length; k++) {
+          pendientesDia += Number(detalleFaltantes[k].pendientes) || 0;
+        }
+        var histDia = (data.historial || []).filter(function(h) {
+          return h.fecha === data.fechaDMY && permitidos.indexOf(h.predio) !== -1;
+        });
+        totalDia = Math.max(histDia.length, pendientesDia);
+      }
+
       var bannerHtml = '';
-      if (r.totalDia === 0) {
-        bannerHtml = '<div class="banner banner-slate"><h4><i class="fa-solid fa-circle-info"></i> Sin aspirantes cargados</h4><p>Todavía no hay aspirantes cargados en ningún predio para el ' + esc(data.fechaDMY) + '.</p></div>';
-      } else if (r.pendientesDia > 0) {
-        var chips = r.detalleFaltantes.map(function(f) {
+      if (totalDia === 0) {
+        bannerHtml = '<div class="banner banner-slate"><h4><i class="fa-solid fa-circle-info"></i> Sin aspirantes cargados</h4><p>Todavía no hay aspirantes cargados en ' + (restringido ? 'tus predios asignados' : 'ningún predio') + ' para el ' + esc(data.fechaDMY) + '.</p></div>';
+      } else if (pendientesDia > 0) {
+        var chips = detalleFaltantes.map(function(f) {
           return '<span class="chip">' + esc(f.predio) + ' · ' + esc(f.turno) + ' (' + f.pendientes + ' pend.)</span>';
         }).join('');
-        bannerHtml = '<div class="banner banner-amber"><h4><i class="fa-solid fa-triangle-exclamation"></i> Verificar demás predios y turnos</h4><p>Faltan <strong>' + r.pendientesDia + '</strong> aspirante(s) por verificar de <strong>' + r.totalDia + '</strong> cargados para el ' + esc(data.fechaDMY) + '.</p><div class="banner-chips">' + chips + '</div></div>';
+        bannerHtml = '<div class="banner banner-amber"><h4><i class="fa-solid fa-triangle-exclamation"></i> ' + (restringido ? 'Verificar tus predios y turnos asignados' : 'Verificar demás predios y turnos') + '</h4><p>Faltan <strong>' + pendientesDia + '</strong> aspirante(s) por verificar de <strong>' + totalDia + '</strong> cargados para el ' + esc(data.fechaDMY) + '.</p><div class="banner-chips">' + chips + '</div></div>';
       } else {
-        bannerHtml = '<div class="banner banner-green"><h4><i class="fa-solid fa-circle-check"></i> ¡Control completo del día!</h4><p>Se verificaron todos los aspirantes del ' + esc(data.fechaDMY) + ' (<strong>' + r.totalDia + '</strong> de <strong>' + r.totalDia + '</strong>).</p></div>';
+        bannerHtml = '<div class="banner banner-green"><h4><i class="fa-solid fa-circle-check"></i> ¡Control completo del día!</h4><p>Se verificaron todos los aspirantes del ' + esc(data.fechaDMY) + ' (<strong>' + totalDia + '</strong> de <strong>' + totalDia + '</strong>).</p></div>';
       }
       $('ctrl_banner_global').innerHTML = bannerHtml;
 
@@ -1127,13 +1173,17 @@
       var fechaDMY = isoToDMY($('fecha_audit').value);
       var qRaw = $('hist_search').value.trim();
       var qNorm = normalizeText(qRaw);
+      var permitidos = state.ctrlPredios || PREDIOS;
+      var baseHist = permitidos.length < PREDIOS.length
+        ? state.histAll.filter(function(r) { return permitidos.indexOf(r.predio) !== -1; })
+        : state.histAll;
 
       var filtered;
       if (qNorm === '') {
-        filtered = state.histAll.filter(function(r) { return r.fecha === fechaDMY; });
+        filtered = baseHist.filter(function(r) { return r.fecha === fechaDMY; });
         $('hist_scope_label').textContent = 'Mostrando registros del ' + fechaDMY + ' (escribí en Buscar para ver todo el histórico)';
       } else {
-        filtered = state.histAll.filter(function(r) {
+        filtered = baseHist.filter(function(r) {
           var hay = [r.fecha, r.predio, r.turno, r.escuela, r.aspirante, r.estado, r.observacion].join(' ');
           return normalizeText(hay).indexOf(qNorm) !== -1;
         });
