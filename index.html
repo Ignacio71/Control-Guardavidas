@@ -236,11 +236,11 @@
             <div class="card-body">
               <p class="helper">Definir cuántos aspirantes de cada escuela se requieren.</p>
               <div class="grid-5">
-                <div class="field"><label for="cupo_0">Cruz Roja:</label><input id="cupo_0" type="number" min="0" value="0" /></div>
-                <div class="field"><label for="cupo_1">EPI:</label><input id="cupo_1" type="number" min="0" value="0" /></div>
-                <div class="field"><label for="cupo_2">San Martín:</label><input id="cupo_2" type="number" min="0" value="0" /></div>
-                <div class="field"><label for="cupo_3">YMCA:</label><input id="cupo_3" type="number" min="0" value="0" /></div>
-                <div class="field"><label for="cupo_4">IAD:</label><input id="cupo_4" type="number" min="0" value="0" /></div>
+                <div class="field"><label for="cupo_0">Cruz Roja:</label><input id="cupo_0" type="number" min="0" step="1" value="0" /></div>
+                <div class="field"><label for="cupo_1">EPI:</label><input id="cupo_1" type="number" min="0" step="1" value="0" /></div>
+                <div class="field"><label for="cupo_2">San Martín:</label><input id="cupo_2" type="number" min="0" step="1" value="0" /></div>
+                <div class="field"><label for="cupo_3">YMCA:</label><input id="cupo_3" type="number" min="0" step="1" value="0" /></div>
+                <div class="field"><label for="cupo_4">IAD:</label><input id="cupo_4" type="number" min="0" step="1" value="0" /></div>
               </div>
               <div style="margin-top:16px;">
                 <button id="btn_guardar_cronograma" type="button" class="btn btn-success">
@@ -375,7 +375,6 @@
   <div id="toasts" class="toast-container"></div>
 
   <script>
-    // REEMPLAZÁ PEGA_AQUI_TU_URL_EXEC por tu URL /exec de Apps Script (dejá las comillas simples):
     var API_URL = 'https://script.google.com/macros/s/AKfycbwytYkUmbbmRKQ33fwof0V90-RzjB7xaZb1cKsHYSebnyRih8p7Lpy-NHkrnIF4Q5lY/exec';
 
     var PREDIOS = ['La Florida', 'Rambla Catalunya', 'Piletas del Parque Alem'];
@@ -405,12 +404,24 @@
     }
 
     function esc(str) {
+      var s = String(str == null ? '' : str);
+      var out = '';
+      for (var i = 0; i < s.length; i++) {
+        var c = s.charCodeAt(i);
+        if (c === 38 || c === 60 || c === 62 || c === 34 || c === 39) {
+          out += String.fromCharCode(38, 35) + c + ';';
+        } else {
+          out += s.charAt(i);
+        }
+      }
+      return out;
+    }
+
+    function normalizeText(str) {
       return String(str == null ? '' : str)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, ''');
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
     }
 
     function getHoyArgISO() {
@@ -467,6 +478,19 @@
       }).join('');
     }
 
+    function resetHistorialUI(msg) {
+      state.histAll = [];
+      state.histPage = 1;
+      $('hist_count').textContent = '';
+      $('hist_page_info').textContent = '';
+      $('hist_scope_label').textContent = '';
+      $('hist_prev').disabled = true;
+      $('hist_next').disabled = true;
+      $('hist_tbody').innerHTML = msg
+        ? '<tr><td colspan="9" style="text-align:center; padding:18px; color:var(--muted);">' + esc(msg) + '</td></tr>'
+        : '';
+    }
+
     async function api(action, payload) {
       if (!API_URL || API_URL.indexOf('PEGA_AQUI') !== -1 || API_URL.indexOf('/exec') === -1) {
         throw new Error('Falta configurar API_URL en index.html con tu URL /exec de Apps Script.');
@@ -482,9 +506,15 @@
       if (!res.ok) {
         throw new Error('Error de red al conectar con el servidor (' + res.status + ').');
       }
-      var data = await res.json();
+      var rawText = await res.text();
+      var data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (e) {
+        throw new Error('El servidor devolvió una respuesta inválida. Verificá en Apps Script que la implementación esté activa con acceso "Cualquier usuario".');
+      }
       if (data && data.authError) {
-        clearSession(data.error || 'Tu sesión expiró.');
+        clearSession(data.error || 'Tu sesión expiró. Volvé a iniciar sesión.');
       }
       return data;
     }
@@ -498,11 +528,34 @@
     }
 
     function clearSession(msg) {
+      state.reqDir++;
+      state.reqCtrl++;
+      state.reqCrono++;
       state.token = null;
       state.user = null;
+      state.tab = null;
+      state.dirRegistrados = [];
+      state.ctrlPendientes = [];
+      state.ctrlControlados = [];
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      closeEditModal();
+      closeSidebar();
+      $('sidebar_nav').innerHTML = '';
+      $('sidebar_user_name').textContent = '';
+      $('sidebar_user_role').textContent = '';
+      $('topbar_role').textContent = '';
+      $('crono_status_tag').textContent = '';
+      $('dir_banner_global').innerHTML = '';
+      $('dir_panel_cupos').innerHTML = '';
+      $('ctrl_banner_global').innerHTML = '';
+      $('ctrl_panel_pendientes').innerHTML = '';
+      $('ctrl_panel_editables').innerHTML = '';
+      $('hist_search').value = '';
+      resetHistorialUI('');
       $('view-app').classList.add('hidden');
       $('view-login').classList.remove('hidden');
+      $('btn_login').disabled = false;
+      $('btn_login').innerHTML = 'Ingresar al Sistema';
       $('txt_password').value = '';
       $('login_error').textContent = msg || '';
     }
@@ -625,7 +678,7 @@
         var res = await api('getCronogramaSlot', { fechaDMY: fechaDMY, predio: predio, turno: turno });
         if (rid !== state.reqCrono || res.authError) return;
         if (!res.ok) {
-          $('crono_status_tag').textContent = '';
+          $('crono_status_tag').textContent = res.error || 'No se pudo verificar el turno.';
           return;
         }
         for (var i = 0; i < ESCUELAS.length; i++) {
@@ -636,7 +689,9 @@
           ? 'Ya publicado — al guardar se actualizarán estos cupos'
           : 'Sin publicar todavía para este turno';
       } catch (err) {
-        if (rid === state.reqCrono) $('crono_status_tag').textContent = '';
+        if (rid === state.reqCrono) {
+          $('crono_status_tag').textContent = 'Error al verificar cupos.';
+        }
       }
     }
 
@@ -676,6 +731,8 @@
       var turno = $('turno_dir').value;
       if (!fechaDMY) return;
 
+      state.dirRegistrados = [];
+      $('dir_banner_global').innerHTML = '';
       $('dir_panel_cupos').innerHTML = '<div class="card"><div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Cargando cupos...</div></div>';
       try {
         var res = await api('getDirectorData', { fechaDMY: fechaDMY, predio: predio, turno: turno });
@@ -689,6 +746,7 @@
         renderDirector(res);
       } catch (err) {
         if (rid !== state.reqDir) return;
+        $('dir_banner_global').innerHTML = '';
         $('dir_panel_cupos').innerHTML = '<div class="banner banner-red"><h4><i class="fa-solid fa-circle-xmark"></i> Error de conexión</h4><p>' + esc(err && err.message ? err.message : String(err)) + '</p></div>';
       }
     }
@@ -900,13 +958,19 @@
       var turno = $('turno_audit').value;
       if (!fechaDMY) return;
 
+      state.ctrlPendientes = [];
+      state.ctrlControlados = [];
+      $('ctrl_banner_global').innerHTML = '';
       $('ctrl_panel_pendientes').innerHTML = '<div class="card"><div class="loading-box"><i class="fa-solid fa-spinner fa-spin"></i> Cargando aspirantes...</div></div>';
       $('ctrl_panel_editables').innerHTML = '';
+      resetHistorialUI('Cargando...');
       try {
         var res = await api('getControlData', { fechaDMY: fechaDMY, predio: predio, turno: turno });
         if (rid !== state.reqCtrl || res.authError) return;
         if (!res.ok) {
+          $('ctrl_banner_global').innerHTML = '';
           $('ctrl_panel_pendientes').innerHTML = '<div class="banner banner-red"><h4><i class="fa-solid fa-circle-xmark"></i> Error</h4><p>' + esc(res.error) + '</p></div>';
+          resetHistorialUI('No se pudo cargar el historial.');
           return;
         }
         state.ctrlPendientes = res.pendientes || [];
@@ -917,7 +981,9 @@
         renderHistorial();
       } catch (err) {
         if (rid !== state.reqCtrl) return;
+        $('ctrl_banner_global').innerHTML = '';
         $('ctrl_panel_pendientes').innerHTML = '<div class="banner banner-red"><h4><i class="fa-solid fa-circle-xmark"></i> Error de conexión</h4><p>' + esc(err && err.message ? err.message : String(err)) + '</p></div>';
+        resetHistorialUI('No se pudo cargar el historial.');
       }
     }
 
@@ -1059,18 +1125,19 @@
 
     function renderHistorial() {
       var fechaDMY = isoToDMY($('fecha_audit').value);
-      var q = $('hist_search').value.trim().toLowerCase();
+      var qRaw = $('hist_search').value.trim();
+      var qNorm = normalizeText(qRaw);
 
       var filtered;
-      if (q === '') {
+      if (qNorm === '') {
         filtered = state.histAll.filter(function(r) { return r.fecha === fechaDMY; });
         $('hist_scope_label').textContent = 'Mostrando registros del ' + fechaDMY + ' (escribí en Buscar para ver todo el histórico)';
       } else {
         filtered = state.histAll.filter(function(r) {
-          var hay = [r.fecha, r.predio, r.turno, r.escuela, r.aspirante, r.estado, r.observacion].join(' ').toLowerCase();
-          return hay.indexOf(q) !== -1;
+          var hay = [r.fecha, r.predio, r.turno, r.escuela, r.aspirante, r.estado, r.observacion].join(' ');
+          return normalizeText(hay).indexOf(qNorm) !== -1;
         });
-        $('hist_scope_label').textContent = 'Buscando "' + q + '" en todo el histórico';
+        $('hist_scope_label').textContent = 'Buscando "' + qRaw + '" en todo el histórico';
       }
 
       var total = filtered.length;
@@ -1156,12 +1223,16 @@
         var raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         var saved = JSON.parse(raw);
-        if (saved && saved.token && saved.user) {
+        if (saved && saved.token && saved.user && saved.user.usuario && saved.user.rol) {
           state.token = saved.token;
           state.user = saved.user;
           setupApp(getHoyArgISO());
+        } else {
+          localStorage.removeItem(STORAGE_KEY);
         }
-      } catch (e) {}
+      } catch (e) {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e2) {}
+      }
     })();
   </script>
 </body>
